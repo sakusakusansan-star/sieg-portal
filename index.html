@@ -223,8 +223,11 @@ button{font-family:inherit;border:none;background:none;color:inherit;cursor:poin
 .tiles .row:nth-child(2){animation-delay:.05s}
 .tiles .row:nth-child(3){animation-delay:.1s}
 
-/* 年末の「あなたの○年」の入口（12月・1月だけ） */
-.wrapped{display:flex;align-items:center;gap:12px;margin:-4px 0 14px;padding:13px 15px;border-radius:var(--r);color:#fff;
+/* 年末の「あなたの○年」の入口（12/20〜1/15。×で閉じるか一度開いたら、その年は出さない） */
+.w-box{position:relative;margin:-4px 0 14px}
+.w-box[hidden]{display:none}
+.w-x{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.18);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.wrapped{display:flex;align-items:center;gap:12px;margin:0;padding:13px 44px 13px 15px;border-radius:var(--r);color:#fff;
   background:linear-gradient(135deg,#4F46E5,#7C3AED 55%,#DB2777);box-shadow:var(--lift)}
 .wrapped[hidden]{display:none}
 .wrapped .w-ic{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
@@ -436,7 +439,7 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
             <div class="tgo" id="tGo"></div>
           </div>
         </section>
-        <a class="wrapped" id="wrapped" href="wrapped.html" hidden><span class="w-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 7h18v4H3zM12 7v14M12 7c-1.5-3-5-3.5-5-1.2C7 7 9.5 7 12 7zm0 0c1.5-3 5-3.5 5-1.2C17 7 14.5 7 12 7z"/></svg></span><span class="w-tx"><b id="wrapped-title">あなたの1年</b><small>ぼのぼのと ことしを ふりかえろう</small></span><span class="w-go" aria-hidden="true">›</span></a>
+        <div class="w-box" id="wrapped-box" hidden><a class="wrapped" id="wrapped" href="wrapped.html"><span class="w-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 7h18v4H3zM12 7v14M12 7c-1.5-3-5-3.5-5-1.2C7 7 9.5 7 12 7zm0 0c1.5-3 5-3.5 5-1.2C17 7 14.5 7 12 7z"/></svg></span><span class="w-tx"><b id="wrapped-title">あなたの1年</b><small>ぼのぼのと ことしを ふりかえろう</small></span><span class="w-go" aria-hidden="true">›</span></a><button type="button" class="w-x" id="wrapped-x" aria-label="ふりかえりの案内を閉じる">×</button></div>
         <div class="notice" id="homeNotice" hidden></div>
         <div id="homeTools"></div>
         <button class="install" id="install" type="button">
@@ -696,13 +699,20 @@ function loadHome(){
 /* ぼのぼの（sieg-buddy.js）がここで読んだものを使う */
 window.siegHomeData = function(){ return homePromise; };
 function paintHome(){ paintToday(); paintTools(); paintWrapped(); }
-/* 12月・1月は「あなたの○年」（1月は前の年）。名前を選んでいる人だけ */
+/* 12/20〜1/15 は「あなたの○年」（1月は前の年）。名前を選んでいる人だけ。
+   ×で閉じたか一度開いたら、その年はもう出さない（ぼのぼのの「ことしのふりかえり」からはいつでも開ける） */
+var WRAP_HIDE = 'siegWrappedHide';
+function wrapYear(){ var n = new Date(); return n.getMonth() === 0 ? n.getFullYear() - 1 : n.getFullYear(); }
 function paintWrapped(){
-  var n = new Date(), m = n.getMonth() + 1, el = $('#wrapped');
-  var on = !!getStaff() && (m === 12 || m === 1);
-  el.hidden = !on;
-  if (on) $('#wrapped-title').textContent = 'あなたの' + (m === 1 ? n.getFullYear() - 1 : n.getFullYear()) + '年 ができたよ';
+  var n = new Date(), m = n.getMonth() + 1, d = n.getDate(), box = $('#wrapped-box'), y = wrapYear(), hid = '';
+  try { hid = localStorage.getItem(WRAP_HIDE) || ''; } catch (e) {}
+  var on = !!getStaff() && ((m === 12 && d >= 20) || (m === 1 && d <= 15)) && hid !== String(y);
+  box.hidden = !on;
+  if (on) $('#wrapped-title').textContent = 'あなたの' + y + '年 ができたよ';
 }
+function hideWrapped(){ try { localStorage.setItem(WRAP_HIDE, String(wrapYear())); } catch (e) {} $('#wrapped-box').hidden = true; }
+$('#wrapped-x').addEventListener('click', hideWrapped);
+$('#wrapped').addEventListener('click', function(){ try { localStorage.setItem(WRAP_HIDE, String(wrapYear())); } catch (e) {} });
 
 /* きょう・これからのシフト。{ today:{…}|null, next:{d, label}|null, known:true|false } */
 var DOWJ = ['日','月','火','水','木','金','土'];

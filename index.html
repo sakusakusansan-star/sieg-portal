@@ -453,7 +453,7 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
         </section>
         <!-- 今夜の宿（みんなの状況で入れたホテル。泊まる本人だけに出る） -->
         <a class="hotel" id="hotelCard" hidden target="_blank" rel="noopener"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/></svg></span>
-          <span class="h-tx"><small id="hotelWhen">今夜の宿</small><b id="hotelName"></b><span id="hotelAddr"></span><em id="hotelMemo" hidden></em></span><span class="h-go">地図 ›</span></a>
+          <span class="h-tx"><small id="hotelWhen">今夜の宿</small><b id="hotelName"></b><span id="hotelAddr"></span><em id="hotelBooker" hidden></em><em id="hotelMemo" hidden></em></span><span class="h-go">地図 ›</span></a>
         <div class="w-box" id="wrapped-box" hidden><a class="wrapped" id="wrapped" href="wrapped.html"><span class="w-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11h16v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M3 7h18v4H3zM12 7v14M12 7c-1.5-3-5-3.5-5-1.2C7 7 9.5 7 12 7zm0 0c1.5-3 5-3.5 5-1.2C17 7 14.5 7 12 7z"/></svg></span><span class="w-tx"><b id="wrapped-title">あなたの1年</b><small>ぼのぼのと ことしを ふりかえろう</small></span><span class="w-go" aria-hidden="true">›</span></a><button type="button" class="w-x" id="wrapped-x" aria-label="ふりかえりの案内を閉じる">×</button></div>
         <div class="notice" id="homeNotice" hidden></div>
         <div id="homeTools"></div>
@@ -735,6 +735,7 @@ function paintHotel(){
   $('#hotelWhen').textContent = hn.now ? '今夜の宿' + (h.nights > 1 ? '（' + nth + '泊目・' + md(h.out) + 'にチェックアウト）' : '') : md(h.date) + 'からの宿（' + h.nights + '泊）';
   $('#hotelName').textContent = h.name;
   $('#hotelAddr').textContent = h.address;
+  $('#hotelBooker').hidden = !h.booker; $('#hotelBooker').textContent = h.booker ? '予約者：' + h.booker : '';
   $('#hotelMemo').hidden = !h.memo; $('#hotelMemo').textContent = h.memo || '';
   el.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(h.address || h.name);
   el.setAttribute('aria-label', $('#hotelWhen').textContent + '：' + h.name + '（地図を開く）');

@@ -2177,7 +2177,7 @@
     el.innerHTML = hotels.list.length ? hotels.list.map(function (h) {
       var cls = h.out <= t ? ' past' : h.date <= t ? ' now' : '';
       return '<div class="ht-row' + cls + '"><div class="d">' + esc(mdw(h.date)) + '<small>' + h.nights + '泊・' + esc(mdw(h.out)) + 'まで</small></div>'
-        + '<div class="t"><b>' + esc(h.name) + '</b><span>' + esc(h.address) + '</span>' + (h.memo ? '<span>' + esc(h.memo) + '</span>' : '')
+        + '<div class="t"><b>' + esc(h.name) + '</b><span>' + esc(h.address) + '</span>' + (h.booker ? '<span>予約者：' + esc(h.booker) + '</span>' : '') + (h.memo ? '<span>' + esc(h.memo) + '</span>' : '')
         + h.people.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') + '</div>'
         + '<button type="button" class="mem-edit" data-ht="' + esc(h.id) + '">直す</button></div>';
     }).join('') : '<div class="snote">まだありません。「＋ ホテルを追加」から入れてください。</div>';
@@ -2195,7 +2195,7 @@
   }
   function hotelOpen(id) {
     var cur = (hotels.list || []).filter(function (h) { return h.id === id; })[0] || null;
-    var f = cur ? JSON.parse(JSON.stringify(cur)) : { date: ymdAdd(todayYmd(), 1), nights: 1, name: '', address: '', people: [], memo: '' };
+    var f = cur ? JSON.parse(JSON.stringify(cur)) : { date: ymdAdd(todayYmd(), 1), nights: 1, name: '', address: '', people: [], memo: '', booker: '' };
     var names = PEOPLE.slice(); f.people.forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
     var h = '<div class="pd-h"><span class="av" aria-hidden="true">宿</span><div><b id="mem-title">' + (cur ? esc(cur.name) : 'ホテルを追加') + '</b><small>ホテル</small></div>'
       + '<button type="button" class="x" id="mem-x" aria-label="閉じる">×</button></div><form class="mf" id="ht-form" novalidate>'
@@ -2210,6 +2210,7 @@
       + '<div><label for="ht-name">ホテル名</label><input type="text" id="ht-name" maxlength="40" autocomplete="off" value="' + esc(f.name) + '" placeholder="例：東横イン下関"></div>'
       + '<div><label for="ht-addr">住所</label><input type="text" id="ht-addr" maxlength="100" autocomplete="off" value="' + esc(f.address) + '" placeholder="例：山口県下関市竹崎町4-5-1">'
       + '<a class="maplink" id="ht-map" target="_blank" rel="noopener">Googleマップで確かめる ›</a><p class="help">稼働費の距離はこの住所から出します（Googleマップで見つかる書き方で）。</p></div>'
+      + '<div><label for="ht-booker">予約者名（チェックインで言う名前）</label><input type="text" id="ht-booker" maxlength="30" autocomplete="off" value="' + esc(f.booker || '') + '" placeholder="例：福山 康平（泊まる人と違うときも）"></div>'
       + '<div><span class="lb">泊まる人</span><div class="seg2" id="ht-people">' + names.map(function (n) { return '<button type="button" data-v="' + esc(n) + '" aria-pressed="' + (f.people.indexOf(n) >= 0) + '">' + esc(n) + '</button>'; }).join('') + '</div>'
       + '<p class="help">選んだ人のポータルにだけ出ます（ほかの人には見えません）。</p></div>'
       + '<div><label for="ht-memo">メモ（なくてもよい）</label><input type="text" id="ht-memo" maxlength="100" autocomplete="off" value="' + esc(f.memo) + '" placeholder="例：チェックイン15時・駐車場あり"><p class="help">予約番号や電話番号など、人に見られて困るものは入れないでください。</p></div>'
@@ -2266,6 +2267,7 @@
         if (it.name) $('ht-name').value = it.name;
         if (it.address) $('ht-addr').value = it.address;
         if (it.checkin && !$('ht-memo').value.trim()) $('ht-memo').value = 'チェックイン ' + it.checkin;
+        if (it.booker) $('ht-booker').value = it.booker;
         span(); map();
         var miss = [!it.date && '宿泊日', !it.nights && '泊数', !it.name && 'ホテル名', !it.address && '住所'].filter(Boolean);
         rmsg('読み取りました。' + (it.addressFrom === 'map' ? '住所はメールになかったので、ホテル名から地図で探しました（合っているか確かめてください）。' : '')
@@ -2277,7 +2279,7 @@
     $('ht-people').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); $('mem-msg').textContent = ''; } });
     $('mem-x').onclick = memClose; $('mem-cancel').onclick = memClose;
     var send = function (op) {
-      var item = { date: $('ht-date').value, nights: Number($('ht-n').value), name: $('ht-name').value.trim(), address: $('ht-addr').value.trim(), memo: $('ht-memo').value.trim(),
+      var item = { date: $('ht-date').value, nights: Number($('ht-n').value), name: $('ht-name').value.trim(), address: $('ht-addr').value.trim(), memo: $('ht-memo').value.trim(), booker: $('ht-booker').value.trim(),
         people: Array.prototype.filter.call($('ht-people').querySelectorAll('button'), function (b) { return b.getAttribute('aria-pressed') === 'true'; }).map(function (b) { return b.getAttribute('data-v'); }) };
       if (op !== 'hide') {
         var bad = !item.date ? ['ht-date', '宿泊日を入れてください'] : !item.name ? ['ht-name', 'ホテル名を入れてください'] : !item.address ? ['ht-addr', '住所を入れてください'] : !item.people.length ? ['', '泊まる人を選んでください'] : null;
@@ -2303,7 +2305,7 @@
   function hotelText() {
     var t = todayYmd();
     return '【ホテル】\n' + (hotels.list || []).filter(function (h) { return h.out > t; }).map(function (h) {
-      return '・' + mdw(h.date) + '〜' + h.nights + '泊　' + h.name + '\n　' + h.address + '\n　' + h.people.join('・') + (h.memo ? '（' + h.memo + '）' : '');
+      return '・' + mdw(h.date) + '〜' + h.nights + '泊　' + h.name + '\n　' + h.address + '\n　' + h.people.join('・') + (h.booker ? '　予約者：' + h.booker : '') + (h.memo ? '（' + h.memo + '）' : '');
     }).join('\n');
   }
   $('ht-copy').addEventListener('click', function () {

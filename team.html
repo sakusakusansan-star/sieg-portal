@@ -452,6 +452,19 @@
   .co-sum b { display: block; font-size: 11px; font-weight: 900; color: var(--t-accent); }
   .co-sum small { font-size: 11px; color: var(--t-mute); font-weight: 700; }
   .co-msg { font-size: 12.5px; font-weight: 700; color: var(--t-red); padding: 6px 0; }
+  /* ホテル */
+  .ht-list { display: grid; gap: 8px; margin-top: 10px; }
+  .ht-row { display: grid; grid-template-columns: 4.6em 1fr auto; gap: 10px; align-items: center; padding: 12px 14px; border-radius: var(--t-r-sm); background: var(--t-card); border: 1px solid var(--t-hair); }
+  .ht-row.past { opacity: .55; }
+  .ht-row.now { border-color: var(--t-accent); box-shadow: inset 4px 0 0 var(--t-accent); }
+  .ht-row .d { font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.3; }
+  .ht-row .d small { display: block; font-size: 11.5px; font-weight: 700; color: var(--t-mute); }
+  .ht-row .t b { display: block; font-size: 15px; font-weight: 900; }
+  .ht-row .t span { display: block; font-size: 12px; color: var(--t-mute); font-weight: 700; margin-top: 2px; overflow-wrap: anywhere; }
+  .ht-row .t i { font-style: normal; display: inline-block; margin: 4px 4px 0 0; padding: 1px 8px; border-radius: 999px; background: var(--t-sunk); font-size: 12px; font-weight: 800; color: var(--t-ink2); }
+  .mf input[type="date"], .mf select { width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--t-hair); background: var(--t-card); color: var(--t-ink); font-size: 16px; font-family: inherit; }
+  .mf .two { display: grid; grid-template-columns: 1fr 7em; gap: 10px; }
+  .mf .maplink { display: inline-block; margin-top: 6px; font-size: 12.5px; font-weight: 800; color: var(--t-accent); }
   .pd-empty { font-size: 12.5px; font-weight: 700; color: var(--t-mute); padding: 4px 0; }
   .fl { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #fff; background: var(--fc, #64748B); vertical-align: 1px; }
   .fl.other { background: var(--t-sunk); color: var(--t-mute); }
@@ -638,7 +651,12 @@
   </div>
 
   <div id="shift-wrap" hidden>
-    <div class="sec"><span id="shift-title">シフト集計</span></div>
+    <!-- ホテル（泊まる人に、ポータルのホームと稼働費で知らせる） -->
+    <div class="sec"><span>ホテル</span><button type="button" class="mem-add" id="ht-add">＋ ホテルを追加</button></div>
+    <div class="snote">入れると、泊まる人のポータルのホームに「今夜の宿」が出ます。稼働費の出発・帰りにも出ます（住所から距離を出します）。</div>
+    <div class="ht-list" id="ht-list"><div class="snote">読み込み中…</div></div>
+    <div class="mem-tools" id="ht-tools" hidden><button type="button" class="mem-edit" id="ht-copy">これからのホテルを Discord 用にコピー</button><span class="snote" id="ht-msg" role="status"></span></div>
+    <div class="sec" style="margin-top:22px"><span id="shift-title">シフト集計</span></div>
     <div class="kpis" id="shift-kpis" style="margin-top:12px"></div>
     <div class="srep" id="shift-rep" style="margin-top:10px"></div>
     <div class="snote" id="shift-note" hidden></div>
@@ -1831,7 +1849,8 @@
     if (['list', 'shift', 'flow', 'money', 'close', 'coach', 'member'].indexOf(v) < 0) v = 'list';
     if (v === 'close') loadErrors();   // 不具合の一覧は、締めのタブを開いたときだけ読む
     if (v === 'member') setTimeout(loadMembers, 0);
-    if (v === 'coach') setTimeout(function () { loadCoach(false); }, 0);   // 課題は、タブを開いたときだけ読む   // 名簿は、メンバーのタブを開いたときだけ読み直す（開いた直後は下の準備のあと）
+    if (v === 'coach') setTimeout(function () { loadCoach(false); }, 0);
+    if (v === 'shift') setTimeout(function () { if (!hotels.list && getToken()) loadHotels(); }, 0);   // ホテルは、シフトのタブを開いたときに読む   // 課題は、タブを開いたときだけ読む   // 名簿は、メンバーのタブを開いたときだけ読み直す（開いた直後は下の準備のあと）
     document.querySelector('.app').setAttribute('data-view', v);
     document.querySelectorAll('#vtabs [data-view]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.view === v)); });
     try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
@@ -2126,7 +2145,7 @@
   var TOKEN_KEY = 'siegTeamToken';
   function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
   function setToken(t) { try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
-  function unlock() { document.querySelector('.app').classList.remove('locked'); $('gate').hidden = true; load(); loadContacts(); if (document.querySelector('.app').getAttribute('data-view') === 'coach') loadCoach(true); }
+  function unlock() { document.querySelector('.app').classList.remove('locked'); $('gate').hidden = true; load(); loadContacts(); if (document.querySelector('.app').getAttribute('data-view') === 'coach') loadCoach(true); if (document.querySelector('.app').getAttribute('data-view') === 'shift') loadHotels(); }
   // 連絡先（パートナー本人が「連絡先の登録」で入れたもの）。合言葉の通行証で読む。端末には残さない
   function loadContacts() {
     contacts = null; contactsErr = '';
@@ -2137,6 +2156,103 @@
     }).catch(function (e) { contactsErr = /不明|Unknown|action/i.test(e.message) ? 'まだ準備中です（日報の GAS の更新待ち）' : e.message; contacts = {}; })
       .then(function () { refreshPerson(); });
   }
+  // ── ホテル（みんなの状況の「シフト」タブ。合言葉の通行証で読む・直す） ──
+  var hotels = { list: null, err: '', loading: false };
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+  function ymdAdd(ymd, n) { var d = new Date(ymd + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function mdw(ymd) { var d = new Date(ymd + 'T12:00:00'); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）'; }
+  function todayYmd() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function renderHotels() {
+    var el = $('ht-list');
+    if (!hotels.list) { el.innerHTML = '<div class="snote">' + esc(hotels.err || '読み込み中…') + '</div>'; $('ht-tools').hidden = true; return; }
+    var t = todayYmd();
+    el.innerHTML = hotels.list.length ? hotels.list.map(function (h) {
+      var cls = h.out <= t ? ' past' : h.date <= t ? ' now' : '';
+      return '<div class="ht-row' + cls + '"><div class="d">' + esc(mdw(h.date)) + '<small>' + h.nights + '泊・' + esc(mdw(h.out)) + 'まで</small></div>'
+        + '<div class="t"><b>' + esc(h.name) + '</b><span>' + esc(h.address) + '</span>' + (h.memo ? '<span>' + esc(h.memo) + '</span>' : '')
+        + h.people.map(function (n) { return '<i>' + esc(n) + '</i>'; }).join('') + '</div>'
+        + '<button type="button" class="mem-edit" data-ht="' + esc(h.id) + '">直す</button></div>';
+    }).join('') : '<div class="snote">まだありません。「＋ ホテルを追加」から入れてください。</div>';
+    $('ht-tools').hidden = !hotels.list.some(function (h) { return h.out > t; });
+  }
+  function loadHotels() {
+    if (hotels.loading) return;
+    hotels.loading = true; hotels.err = '';
+    GasClient.post(P.API, { action: 'hotels', token: getToken() }, { retry: true }).then(function (r) {
+      if (r && r.expired) { setToken(''); showGate('合言葉を確かめられませんでした。入れ直してください。'); return; }
+      if (!r || !r.ok) throw new Error((r && r.error) || '読めませんでした');
+      hotels.list = r.hotels || [];
+    }).catch(function (e) { hotels.err = /不明|Unknown|action|名前がありません/i.test(e.message) ? 'まだ準備中です（日報の GAS の更新待ち）' : e.message; })
+      .then(function () { hotels.loading = false; renderHotels(); });
+  }
+  function hotelOpen(id) {
+    var cur = (hotels.list || []).filter(function (h) { return h.id === id; })[0] || null;
+    var f = cur ? JSON.parse(JSON.stringify(cur)) : { date: ymdAdd(todayYmd(), 1), nights: 1, name: '', address: '', people: [], memo: '' };
+    var names = PEOPLE.slice(); f.people.forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
+    var h = '<div class="pd-h"><span class="av" aria-hidden="true">宿</span><div><b id="mem-title">' + (cur ? esc(cur.name) : 'ホテルを追加') + '</b><small>ホテル</small></div>'
+      + '<button type="button" class="x" id="mem-x" aria-label="閉じる">×</button></div><form class="mf" id="ht-form" novalidate>'
+      + '<div class="two"><div><label for="ht-date">宿泊日（1泊目）</label><input type="date" id="ht-date" value="' + esc(f.date) + '"></div>'
+      + '<div><label for="ht-n">泊数</label><select id="ht-n">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(function (n) { return '<option value="' + n + '"' + (n === Number(f.nights) ? ' selected' : '') + '>' + n + '泊</option>'; }).join('') + '</select></div></div>'
+      + '<p class="help" id="ht-span"></p>'
+      + '<div><label for="ht-name">ホテル名</label><input type="text" id="ht-name" maxlength="40" autocomplete="off" value="' + esc(f.name) + '" placeholder="例：東横イン下関"></div>'
+      + '<div><label for="ht-addr">住所</label><input type="text" id="ht-addr" maxlength="100" autocomplete="off" value="' + esc(f.address) + '" placeholder="例：山口県下関市竹崎町4-5-1">'
+      + '<a class="maplink" id="ht-map" target="_blank" rel="noopener">Googleマップで確かめる ›</a><p class="help">稼働費の距離はこの住所から出します（Googleマップで見つかる書き方で）。</p></div>'
+      + '<div><span class="lb">泊まる人</span><div class="seg2" id="ht-people">' + names.map(function (n) { return '<button type="button" data-v="' + esc(n) + '" aria-pressed="' + (f.people.indexOf(n) >= 0) + '">' + esc(n) + '</button>'; }).join('') + '</div>'
+      + '<p class="help">選んだ人のポータルにだけ出ます（ほかの人には見えません）。</p></div>'
+      + '<div><label for="ht-memo">メモ（なくてもよい）</label><input type="text" id="ht-memo" maxlength="100" autocomplete="off" value="' + esc(f.memo) + '" placeholder="例：チェックイン15時・駐車場あり"><p class="help">予約番号や電話番号など、人に見られて困るものは入れないでください。</p></div>'
+      + '<p class="msg" id="mem-msg" role="alert"></p>'
+      + '<div class="acts"><button type="button" id="mem-cancel">やめる</button><button type="submit" class="go" id="mem-go">' + (cur ? '保存する' : '追加する') + '</button></div>'
+      + (cur ? '<button type="button" class="off-btn" id="ht-off">このホテルを消す</button>' : '') + '</form>';
+    $('mem-pd').innerHTML = h;
+    $('mem-bg').hidden = false; document.body.style.overflow = 'hidden'; $('mem-pd').scrollTop = 0;
+    var span = function () {
+      var d = $('ht-date').value, n = Number($('ht-n').value);
+      $('ht-span').textContent = d ? mdw(d) + 'の夜から ' + n + '泊・' + mdw(ymdAdd(d, n)) + 'にチェックアウト' : '';
+    };
+    var map = function () { var a = $('ht-addr').value.trim() || $('ht-name').value.trim(); $('ht-map').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a); $('ht-map').hidden = !a; };
+    $('ht-date').addEventListener('input', span); $('ht-n').addEventListener('change', span); span();
+    $('ht-addr').addEventListener('input', map); $('ht-name').addEventListener('input', map); map();
+    $('ht-people').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); $('mem-msg').textContent = ''; } });
+    $('mem-x').onclick = memClose; $('mem-cancel').onclick = memClose;
+    var send = function (op) {
+      var item = { date: $('ht-date').value, nights: Number($('ht-n').value), name: $('ht-name').value.trim(), address: $('ht-addr').value.trim(), memo: $('ht-memo').value.trim(),
+        people: Array.prototype.filter.call($('ht-people').querySelectorAll('button'), function (b) { return b.getAttribute('aria-pressed') === 'true'; }).map(function (b) { return b.getAttribute('data-v'); }) };
+      if (op !== 'hide') {
+        var bad = !item.date ? ['ht-date', '宿泊日を入れてください'] : !item.name ? ['ht-name', 'ホテル名を入れてください'] : !item.address ? ['ht-addr', '住所を入れてください'] : !item.people.length ? ['', '泊まる人を選んでください'] : null;
+        if (bad) { $('mem-msg').textContent = bad[1]; if (bad[0]) $(bad[0]).focus(); return; }
+      }
+      $('mem-go').disabled = true; $('mem-msg').textContent = '';
+      GasClient.post(P.API, { action: 'hotelSave', token: getToken(), op: op, id: cur ? cur.id : '', item: item }, { retry: false }).then(function (r) {
+        if (r && r.expired) { setToken(''); memClose(); showGate('合言葉を確かめられませんでした。入れ直してください。'); return; }
+        if (gasNotReady(r)) { $('mem-msg').textContent = 'まだ準備中です（日報の GAS の入れ替えがまだのようです）'; return; }
+        if (!r || !r.ok) { $('mem-msg').textContent = (r && r.error) || '保存できませんでした'; return; }
+        hotels.list = r.hotels || []; renderHotels(); memClose();
+        SiegNav.toast('ホテル「' + (item.name || (cur && cur.name)) + '」を' + { add: '追加しました', update: '保存しました', hide: '消しました' }[op]);
+      }).catch(function () { $('mem-msg').textContent = 'つながりませんでした。電波のよいところでもう一度押してください。'; })
+        .then(function () { if ($('mem-go')) $('mem-go').disabled = false; });
+    };
+    $('ht-form').addEventListener('submit', function (e) { e.preventDefault(); send(cur ? 'update' : 'add'); });
+    if ($('ht-off')) $('ht-off').onclick = function () {
+      SiegNav.confirm('泊まる人のポータルと稼働費から消えます。', { title: '「' + cur.name + '」を消しますか？', ok: '消す', danger: true }).then(function (ok) { if (ok) send('hide'); });
+    };
+  }
+  $('ht-add').addEventListener('click', function () { hotelOpen(''); });
+  $('ht-list').addEventListener('click', function (e) { var b = e.target.closest('[data-ht]'); if (b) hotelOpen(b.getAttribute('data-ht')); });
+  function hotelText() {
+    var t = todayYmd();
+    return '【ホテル】\n' + (hotels.list || []).filter(function (h) { return h.out > t; }).map(function (h) {
+      return '・' + mdw(h.date) + '〜' + h.nights + '泊　' + h.name + '\n　' + h.address + '\n　' + h.people.join('・') + (h.memo ? '（' + h.memo + '）' : '');
+    }).join('\n');
+  }
+  $('ht-copy').addEventListener('click', function () {
+    var text = hotelText(), done = function () { $('ht-msg').textContent = 'コピーしました。Discord に貼り付けて送ってください。'; };
+    (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(done).catch(function () {
+      var tx = document.createElement('textarea'); tx.value = text; document.body.appendChild(tx); tx.select();
+      try { document.execCommand('copy'); done(); } catch (e) { $('ht-msg').textContent = text; }
+      tx.remove();
+    });
+  });
+
   // ── 課題（ぼのぼののアドバイスの記録。合言葉の通行証で読む。端末には残さない） ──
   var coach = { data: null, at: 0, loading: false, sums: {} };
   function mdOf(d) { return String(d || '').replace(/^\d{4}-0?(\d+)-0?(\d+)$/, '$1/$2'); }

@@ -464,6 +464,14 @@
   .ht-row .t i { font-style: normal; display: inline-block; margin: 4px 4px 0 0; padding: 1px 8px; border-radius: 999px; background: var(--t-sunk); font-size: 12px; font-weight: 800; color: var(--t-ink2); }
   .mf input[type="date"], .mf select { width: 100%; min-height: 46px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--t-hair); background: var(--t-card); color: var(--t-ink); font-size: 16px; font-family: inherit; }
   .mf .two { display: grid; grid-template-columns: 1fr 7em; gap: 10px; }
+  .ht-read { border: 1px solid var(--t-hair); border-radius: 12px; padding: 10px 12px; background: var(--t-sunk); }
+  .ht-read summary { font-size: 13.5px; font-weight: 900; color: var(--t-accent); cursor: pointer; }
+  .ht-read textarea { width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--t-hair); background: var(--t-card); color: var(--t-ink); font: inherit; font-size: 15px; resize: vertical; }
+  .ht-rbar { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .ht-rbar span { font-size: 12.5px; font-weight: 700; color: var(--t-mute); overflow-wrap: anywhere; }
+  .ht-rgo { width: 100%; min-height: 46px; margin-top: 10px; border: 0; border-radius: 12px; background: var(--t-accent); color: #fff; font-weight: 900; font-size: 15px; cursor: pointer; }
+  .ht-rgo[disabled] { opacity: .6; }
+  #ht-rmsg { margin: -4px 2px 0; font-weight: 800; } #ht-rmsg.ok { color: var(--t-green); } #ht-rmsg.ng { color: var(--t-red); }
   .mf .maplink { display: inline-block; margin-top: 6px; font-size: 12.5px; font-weight: 800; color: var(--t-accent); }
   .pd-empty { font-size: 12.5px; font-weight: 700; color: var(--t-mute); padding: 4px 0; }
   .fl { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #fff; background: var(--fc, #64748B); vertical-align: 1px; }
@@ -2191,6 +2199,11 @@
     var names = PEOPLE.slice(); f.people.forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
     var h = '<div class="pd-h"><span class="av" aria-hidden="true">宿</span><div><b id="mem-title">' + (cur ? esc(cur.name) : 'ホテルを追加') + '</b><small>ホテル</small></div>'
       + '<button type="button" class="x" id="mem-x" aria-label="閉じる">×</button></div><form class="mf" id="ht-form" novalidate>'
+      + '<details class="ht-read"' + (cur ? '' : ' open') + '><summary>予約内容から入れる（メール・スクリーンショット）</summary>'
+      + '<textarea id="ht-text" rows="4" placeholder="ヤフートラベルの予約完了メールを、そのまま貼り付けてください"></textarea>'
+      + '<div class="ht-rbar"><label class="mem-edit" for="ht-img">スクリーンショットを選ぶ</label><input type="file" id="ht-img" accept="image/*" hidden><span id="ht-imgname"></span></div>'
+      + '<button type="button" class="ht-rgo" id="ht-read">読み取って入れる</button><p class="help">AI が宿泊日・泊数・ホテル名・住所を読み取って、下の欄に入れます（まだ保存はしません）。</p></details>'
+      + '<p class="help" id="ht-rmsg" role="status" hidden></p>'
       + '<div class="two"><div><label for="ht-date">宿泊日（1泊目）</label><input type="date" id="ht-date" value="' + esc(f.date) + '"></div>'
       + '<div><label for="ht-n">泊数</label><select id="ht-n">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14].map(function (n) { return '<option value="' + n + '"' + (n === Number(f.nights) ? ' selected' : '') + '>' + n + '泊</option>'; }).join('') + '</select></div></div>'
       + '<p class="help" id="ht-span"></p>'
@@ -2212,6 +2225,55 @@
     var map = function () { var a = $('ht-addr').value.trim() || $('ht-name').value.trim(); $('ht-map').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a); $('ht-map').hidden = !a; };
     $('ht-date').addEventListener('input', span); $('ht-n').addEventListener('change', span); span();
     $('ht-addr').addEventListener('input', map); $('ht-name').addEventListener('input', map); map();
+    // 予約内容から入れる：文を貼るか、スクリーンショットを選んで、AI に読ませる（保存は人が確かめてから）
+    var img = '';
+    var shrink = function (file) {   // 長い辺 1600px の JPEG にしてから送る（そのままだと大きすぎるため）
+      return new Promise(function (ok, ng) {
+        var fr = new FileReader();
+        fr.onload = function () {
+          var im = new Image();
+          im.onload = function () {
+            var k = Math.min(1, 1600 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+            cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+            cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+            ok(cv.toDataURL('image/jpeg', 0.85));
+          };
+          im.onerror = function () { ng(new Error('画像を開けませんでした')); };
+          im.src = fr.result;
+        };
+        fr.onerror = function () { ng(new Error('画像を読めませんでした')); };
+        fr.readAsDataURL(file);
+      });
+    };
+    var rmsg = function (t, k) { $('ht-rmsg').textContent = t; $('ht-rmsg').hidden = !t; $('ht-rmsg').className = 'help' + (k ? ' ' + k : ''); };
+    $('ht-img').addEventListener('change', function () {
+      var f = this.files && this.files[0]; img = '';
+      $('ht-imgname').textContent = f ? f.name : '';
+      if (!f) return;
+      shrink(f).then(function (d) { img = d; }).catch(function (e) { rmsg(e.message, 'ng'); });
+    });
+    $('ht-read').addEventListener('click', function () {
+      var text = $('ht-text').value.trim(), b = this;
+      if (!text && !img) { rmsg('予約内容を貼るか、スクリーンショットを選んでください', 'ng'); return; }
+      b.disabled = true; b.textContent = '読み取っています…'; rmsg('');
+      GasClient.post(P.API, { action: 'hotelRead', token: getToken(), text: text, image: img }, { retry: false, timeoutMs: 60000 }).then(function (r) {
+        if (r && r.expired) { setToken(''); memClose(); showGate('合言葉を確かめられませんでした。入れ直してください。'); return; }
+        if (gasNotReady(r) || (r && !r.ok && /不明|Unknown/.test(r.error || ''))) { rmsg('まだ準備中です（日報の GAS の入れ替えがまだのようです）', 'ng'); return; }
+        if (!r || !r.ok) { rmsg((r && r.error) || '読み取れませんでした', 'ng'); return; }
+        var it = r.item;
+        if (it.date) $('ht-date').value = it.date;
+        if (it.nights) $('ht-n').value = String(it.nights);
+        if (it.name) $('ht-name').value = it.name;
+        if (it.address) $('ht-addr').value = it.address;
+        if (it.checkin && !$('ht-memo').value.trim()) $('ht-memo').value = 'チェックイン ' + it.checkin;
+        span(); map();
+        var miss = [!it.date && '宿泊日', !it.nights && '泊数', !it.name && 'ホテル名', !it.address && '住所'].filter(Boolean);
+        rmsg('読み取りました。' + (it.addressFrom === 'map' ? '住所はメールになかったので、ホテル名から地図で探しました（合っているか確かめてください）。' : '')
+          + (miss.length ? miss.join('・') + 'は読み取れなかったので、入れてください。' : '') + '泊まる人を選んで、内容を確かめてから「追加する」を押してください。', miss.length ? 'ng' : 'ok');
+        $('ht-form').querySelector('details').open = false;
+      }).catch(function () { rmsg('つながりませんでした。電波のよいところでもう一度押してください。', 'ng'); })
+        .then(function () { b.disabled = false; b.textContent = '読み取って入れる'; });
+    });
     $('ht-people').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); $('mem-msg').textContent = ''; } });
     $('mem-x').onclick = memClose; $('mem-cancel').onclick = memClose;
     var send = function (op) {

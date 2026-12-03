@@ -25,7 +25,7 @@
   }
   .card-head {
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--amber2);
     letter-spacing: .5px;
     margin-bottom: 10px;
@@ -55,7 +55,7 @@
     margin-bottom: 12px;
   }
   .whoami-label { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
-  .whoami-name { font-size: 19px; font-weight: 900; flex: 1; letter-spacing: 1px; }
+  .whoami-name { font-size: 19px; font-weight: 700; flex: 1; letter-spacing: 1px; }
   .whoami-name.unset { color: var(--muted2); font-size: 15px; font-weight: 700; }
 
   /* ボタン共通 */
@@ -112,7 +112,7 @@
   /* カレンダー上部の月（入力できる月が複数あるときだけ ‹ › で切り替える） */
   .cal-month { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
   .cal-title { flex: 1; text-align: center; }
-  .cal-title b { font-size: 17px; font-weight: 900; }
+  .cal-title b { font-size: 17px; font-weight: 700; }
   .cal-title span { display: block; font-size: 11px; color: var(--muted); margin-top: 1px; }
   .cal-nav { min-width: 44px; min-height: 40px; font-size: 18px; line-height: 1; }
   .cal-nav[hidden] { display: inline-block !important; visibility: hidden; }
@@ -204,7 +204,7 @@
   .day-row .d {
     font-family: var(--sg-font); font-variant-numeric: tabular-nums;
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--amber2);
   }
   .day-row .t { color: var(--muted); line-height: 1.5; }
@@ -214,15 +214,15 @@
   .day-row { grid-template-columns: 46px 1fr auto; }
   .day-row .acts { display: flex; gap: 6px; }
   .day-row .acts button { min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--sg-hair); background: var(--sg-surface);
-    color: var(--sg-blue); font: 800 12.5px/1 var(--sg-font); cursor: pointer; }
+    color: var(--sg-blue); font: 700 12.5px/1 var(--sg-font); cursor: pointer; }
   .day-row .acts button.del { color: var(--sg-red); }
   .day-row.editing { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
   .edit-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; padding: 10px 12px;
-    border-radius: 10px; background: var(--sg-amber-tint); color: var(--sg-ink); font-size: 13px; font-weight: 800; line-height: 1.5; }
+    border-radius: 10px; background: var(--sg-amber-tint); color: var(--sg-ink); font-size: 13px; font-weight: 700; line-height: 1.5; }
   .edit-bar[hidden] { display: none; }
   .edit-bar small { display: block; font-size: 11.5px; font-weight: 700; color: var(--sg-mute); }
   .edit-bar button { flex: none; min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--sg-hair); background: var(--sg-surface);
-    color: var(--sg-ink); font: 800 12.5px/1 var(--sg-font); cursor: pointer; }
+    color: var(--sg-ink); font: 700 12.5px/1 var(--sg-font); cursor: pointer; }
   .empty-note { font-size: 12px; color: var(--muted2); }
 
   /* 送信バー */
@@ -238,9 +238,9 @@
   }
   .send {
     display: block; width: 100%; min-height: 52px; padding: 0;
-    font: 900 16px/1.2 var(--sg-font); letter-spacing: .04em;
+    font: 700 16px/1.2 var(--sg-font); letter-spacing: .04em;
     color: var(--sg-on-primary); background: var(--sg-primary);
-    border: none; border-radius: 14px; cursor: pointer; box-shadow: none;
+    border: none; border-radius: 10px; cursor: pointer; box-shadow: none;
     transition: transform .06s, filter .12s;
   }
   .send:active { filter: brightness(.88); transform: scale(.985); }
@@ -292,10 +292,10 @@
     -webkit-overflow-scrolling: touch;
     background: var(--bg2);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 10px;
     padding: 18px;
   }
-  .ov-title { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+  .ov-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
   .ov-lede { font-size: 11px; color: var(--muted); margin-bottom: 14px; }
   .ov-warn {
     background: var(--sg-red-tint);
@@ -319,11 +319,11 @@
   }
   .ov-item b { font-family: var(--sg-font); font-variant-numeric: tabular-nums; color: var(--amber2); font-size: 13px; }
   .ov-acts { display: flex; gap: 8px; }
-  .ov-acts button { flex: 1; padding: 12px; font-size: 14px; font-weight: 800; }
+  .ov-acts button { flex: 1; padding: 12px; font-size: 14px; font-weight: 700; }
   .ov-acts .go { background: var(--amber); border-color: var(--amber); color: var(--ink); }
   .ov-acts .go.del { background: var(--red); border-color: var(--red); color: #fff; }
   .ov-names { display: flex; flex-direction: column; gap: 8px; }
-  .ov-names button { width: 100%; padding: 14px; font-size: 16px; font-weight: 800; letter-spacing: 2px; }
+  .ov-names button { width: 100%; padding: 14px; font-size: 16px; font-weight: 700; letter-spacing: 2px; }
 
   /* ═══ 共通の見た目（sieg-theme.css）に合わせる ═══ */
   .card, .whoami { border-radius: var(--sg-r); box-shadow: var(--sg-lift); padding: 16px; }

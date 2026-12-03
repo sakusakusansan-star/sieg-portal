@@ -90,18 +90,18 @@
     '.ssp-bg.on{opacity:1}' +
     '.ssp{width:100%;max-width:560px;max-height:92vh;overflow:auto;box-sizing:border-box;padding:18px 16px calc(16px + env(safe-area-inset-bottom));' +
     'background:var(--sg-surface,#fff);color:var(--sg-ink,#0E1A2C);border-radius:20px 20px 0 0;font:500 14px/1.6 var(--sg-font,-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif)}' +
-    '@media (min-width:700px){.ssp-bg{align-items:center}.ssp{border-radius:20px}}' +
-    '.ssp h2{margin:0 0 2px;font-size:17px;font-weight:900}.ssp .ssp-sub{margin:0 0 12px;color:var(--sg-mute,#5B6675);font-size:12.5px}' +
-    '.ssp h3{margin:14px 0 6px;font-size:13px;font-weight:800;color:var(--sg-mute,#5B6675)}' +
+    '@media (min-width:700px){.ssp-bg{align-items:center}.ssp{border-radius:12px}}' +
+    '.ssp h2{margin:0 0 2px;font-size:17px;font-weight:700}.ssp .ssp-sub{margin:0 0 12px;color:var(--sg-mute,#5B6675);font-size:12.5px}' +
+    '.ssp h3{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--sg-mute,#5B6675)}' +
     '.ssp-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--sg-hair,#E3E6EA)}' +
     '.ssp-row input[type=text]{grid-column:1 / -1}.ssp-row input[type=text][hidden]{display:none}' +
     '.ssp-row select{min-height:40px;padding:0 8px;border:1px solid var(--sg-hair,#E3E6EA);border-radius:10px;background:var(--sg-surface,#fff);color:inherit;font:700 14px/1 var(--sg-font,inherit)}' +
-    '.ssp-row:first-of-type{border-top:0}.ssp-row b{font-weight:800;overflow-wrap:anywhere}' +
+    '.ssp-row:first-of-type{border-top:0}.ssp-row b{font-weight:700;overflow-wrap:anywhere}' +
     '.ssp-row input[type=text]{width:100%;box-sizing:border-box;min-height:40px;padding:0 10px;border:1px solid var(--sg-hair,#E3E6EA);border-radius:10px;background:var(--sg-sunk,#F4F6F8);color:inherit;font:inherit;font-size:16px}' +
 
     '.ssp textarea{width:100%;box-sizing:border-box;min-height:180px;padding:10px 12px;border:1px solid var(--sg-hair,#E3E6EA);border-radius:12px;background:var(--sg-sunk,#F4F6F8);color:inherit;' +
     'font:600 15px/1.7 var(--sg-font,inherit);resize:vertical}' +
-    '.ssp-btns{display:flex;gap:8px;margin-top:12px}.ssp-btns button{flex:1;min-height:48px;border:0;border-radius:12px;font:800 15px/1 var(--sg-font,inherit);cursor:pointer;background:var(--sg-sunk,#F4F6F8);color:var(--sg-ink,#0E1A2C)}' +
+    '.ssp-btns{display:flex;gap:8px;margin-top:12px}.ssp-btns button{flex:1;min-height:48px;border:0;border-radius:12px;font:700 15px/1 var(--sg-font,inherit);cursor:pointer;background:var(--sg-sunk,#F4F6F8);color:var(--sg-ink,#0E1A2C)}' +
     '.ssp-btns .pri{background:var(--sg-primary,#0E1A2C);color:var(--sg-on-primary,#fff)}' +
     '.ssp-msg{min-height:20px;margin-top:8px;text-align:center;font-size:13px;font-weight:700;color:var(--sg-green,#1B6541)}' +
     '.ssp-empty{padding:14px 0;color:var(--sg-mute,#5B6675)}' +
@@ -169,7 +169,7 @@
     var cp = box.querySelector('[data-copy]');
     if (cp) cp.onclick = function () {
       var msg = box.querySelector('#ssp-msg');
-      copyText(ta.value).then(function () { msg.textContent = '✅ コピーしました。Discord に貼ってください'; },
+      copyText(ta.value).then(function () { msg.textContent = 'コピーしました。Discord に貼ってください'; },
         function () { ta.focus(); ta.select(); msg.textContent = 'コピーできませんでした。文を長押ししてコピーしてください'; });
     };
     document.addEventListener('keydown', onKey, true);

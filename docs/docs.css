@@ -22,7 +22,7 @@ body {
   color: var(--text);
   min-height: 100vh;
   min-height: 100svh;
-  padding: 18px 14px 48px;
+  padding: 10px 16px 48px;   /* 上の「‹ 戻る」は各ツールと同じ位置（上から10px） */
   line-height: 1.6;
 }
 .wrap { max-width: 560px; margin: 0 auto; }
@@ -446,6 +446,8 @@ h1 { font-size: 23px; font-weight: 800; letter-spacing: .5px; margin-top: 6px; }
 /* 戻るリンクは各ツールの「‹ ポータル」（sieg-nav.js）と同じ形 */
 .back { min-height: 36px; padding: 0 14px 0 12px; border-radius: 999px; font-size: 14px; font-weight: 700;
   color: var(--sg-ink); background: var(--sg-surface); border-color: var(--sg-hair); box-shadow: var(--sg-lift); }
+.back { gap: 4px; padding: 0 14px 0 10px; letter-spacing: .02em; text-decoration: none; }
+.back svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ═══ 古い資料のおしらせ・資料一覧の補足 ═══ */
 .stale-note {

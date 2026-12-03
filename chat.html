@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 字（丸ゴシック 700・900）は待たずに画面を出す -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap"></noscript>
 <style>
 /* ═══════════════════════════════════════════════════════════════
    ぼのぼのと会話するホーム（デモ）
@@ -35,7 +35,7 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 40%,var(--bg3) 100%) fixed;color:var(--ink);
-  font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+  font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
   font-feature-settings:"palt";-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
@@ -46,26 +46,26 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   background:color-mix(in srgb,var(--bg1) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .bud{width:46px;height:46px;border-radius:50%;background:#fff;position:relative;overflow:hidden;flex:none;box-shadow:0 4px 12px -4px rgba(40,90,150,.35)}
 .bud img{position:absolute;left:50%;top:2px;width:58px;transform:translateX(-50%)}
-.hd .t b{display:block;font-size:16px;font-weight:900}
+.hd .t b{display:block;font-size:16px;font-weight:700}
 .hd .t small{font-size:11.5px;color:var(--mute);font-weight:700}
 .hd .t small i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3BC57A;margin-right:4px;vertical-align:1px}
-.hd .me{margin-left:auto;font-size:13px;font-weight:900;background:var(--bub);border-radius:999px;padding:7px 13px;box-shadow:var(--shadow)}
-.hd .home{font-size:12px;font-weight:900;color:var(--mute);padding:7px 4px}
+.hd .me{margin-left:auto;font-size:13px;font-weight:700;background:var(--bub);border-radius:999px;padding:7px 13px;box-shadow:var(--shadow)}
+.hd .home{font-size:12px;font-weight:700;color:var(--mute);padding:7px 4px}
 
 /* ── 会話 ── */
 .feed{flex:1;display:flex;flex-direction:column;gap:9px;padding:6px 14px 18px}
-.day{align-self:center;font-size:11px;font-weight:900;color:var(--mute);background:color-mix(in srgb,var(--bub) 70%,transparent);border-radius:999px;padding:3px 10px;margin:4px 0}
+.day{align-self:center;font-size:11px;font-weight:700;color:var(--mute);background:color-mix(in srgb,var(--bub) 70%,transparent);border-radius:999px;padding:3px 10px;margin:4px 0}
 .msg{align-self:flex-start;max-width:84%;background:var(--bub);border-radius:20px 20px 20px 6px;padding:11px 15px;font-size:15px;font-weight:700;line-height:1.6;box-shadow:var(--shadow);overflow-wrap:anywhere}
-.msg em{font-style:normal;color:var(--hot);font-weight:900}
+.msg em{font-style:normal;color:var(--hot);font-weight:700}
 .msg small{display:block;font-size:12px;color:var(--mute);font-weight:700;margin-top:2px}
-.msg .rs-link{display:inline-block;margin-top:8px;padding:8px 16px;border-radius:999px;background:#FFC93C;color:#1A1405;font-weight:900}
+.msg .rs-link{display:inline-block;margin-top:8px;padding:8px 16px;border-radius:999px;background:#FFC93C;color:#1A1405;font-weight:700}
 /* 日報へのアドバイス（前回の約束・気づいたこと・やれてないこと・次はこれ） */
 .advs{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .adv{display:block;padding:8px 11px;border-radius:12px;background:color-mix(in srgb,var(--line) 45%,transparent);font-size:13.5px;font-weight:700;line-height:1.6;color:var(--ink)}
-.adv b{display:block;font-size:11px;font-weight:900;color:var(--ink2);letter-spacing:.04em}
+.adv b{display:block;font-size:11px;font-weight:700;color:var(--ink2);letter-spacing:.04em}
 .adv.next{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .adv.next b{color:var(--accent)}
-.adv.prev i{display:inline-block;margin-left:4px;font-style:normal;font-size:11.5px;font-weight:900;border-radius:999px;padding:0 8px;vertical-align:1px}
+.adv.prev i{display:inline-block;margin-left:4px;font-style:normal;font-size:11.5px;font-weight:700;border-radius:999px;padding:0 8px;vertical-align:1px}
 .adv.prev.ok i{background:#2E9E63;color:#fff}
 .adv.prev.ng i{background:var(--hot);color:#fff}
 .adv.prev.na i{background:var(--line);color:var(--ink2)}
@@ -74,13 +74,13 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .card .top{background:linear-gradient(135deg,var(--accent),#6D63F0);color:#fff;padding:12px 15px}
 .card .top.shift{background:linear-gradient(135deg,#1E8A72,#33B394)}
 .card .top.meet{background:linear-gradient(135deg,#C2410C,#EA7A2E)}
-.card .top small{font-size:11px;font-weight:900;opacity:.85;letter-spacing:.04em}
-.card .top b{display:block;font-size:22px;font-weight:900;line-height:1.3}
+.card .top small{font-size:11px;font-weight:700;opacity:.85;letter-spacing:.04em}
+.card .top b{display:block;font-size:22px;font-weight:700;line-height:1.3}
 .card .row{display:flex;align-items:center;gap:10px;padding:10px 15px;font-size:13.5px;font-weight:700;color:var(--ink2)}
 .card .row+.row{border-top:1px solid var(--line)}
-.card .row b{color:var(--ink);font-weight:900}
-.card .row .r{margin-left:auto;font-weight:900;color:var(--ink)}
-.rk{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#FFE0A0,#FF8A3D);color:#3A2400;font-weight:900;display:grid;place-items:center;font-size:17px;flex:none}
+.card .row b{color:var(--ink);font-weight:700}
+.card .row .r{margin-left:auto;font-weight:700;color:var(--ink)}
+.rk{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#FFE0A0,#FF8A3D);color:#3A2400;font-weight:700;display:grid;place-items:center;font-size:17px;flex:none}
 .rk.S{background:linear-gradient(135deg,#FFF0A8,#FFC93C 45%,#FF7A45 75%,#C69CFF)}
 .rk.B{background:#D3DBEA;color:#212A34}.rk.C{background:#C98A55;color:#2B1703}
 .bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden;flex:1}
@@ -96,18 +96,18 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 /* ── 下：なにする？ ── */
 .quick{position:sticky;bottom:0;padding:10px 14px calc(12px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,color-mix(in srgb,var(--bg3) 0%,transparent),var(--bg3) 28%)}
-.quick small{display:block;font-size:11px;font-weight:900;color:var(--mute);margin:0 4px 7px}
+.quick small{display:block;font-size:11px;font-weight:700;color:var(--mute);margin:0 4px 7px}
 .chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px 4px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 24px),transparent)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none}
-.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bub);border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:900;color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bub);border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:700;color:var(--ink)}
 .chip:active{transform:scale(.96)}
 .chip.hot{background:var(--hot);border-color:var(--hot);color:#fff}
 .chip.ask{border-style:dashed}
 .chip svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .who{margin:40px auto;text-align:center;max-width:300px}
 .who p{font-size:15px;font-weight:700;line-height:1.7;margin:12px 0}
-.who a{display:inline-block;background:var(--hot);color:#fff;font-weight:900;border-radius:999px;padding:11px 20px}
+.who a{display:inline-block;background:var(--hot);color:#fff;font-weight:700;border-radius:999px;padding:11px 20px}
 </style>
 </head>
 <body>

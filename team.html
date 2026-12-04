@@ -563,7 +563,7 @@
   .sec-acts { display: inline-flex; gap: 2px; }
   .sec-acts button, #err-reload { font-size: 12.5px; font-weight: 800; color: var(--t-accent); background: none; border: 0; padding: 8px 6px; min-height: 36px; }
   .close-card table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .close-card th, .close-card td { padding: 8px 4px; text-align: left; vertical-align: top; }
+  .close-card th, .close-card td { padding: 8px 4px; text-align: left; vertical-align: top; white-space: normal; }   /* 表全体の nowrap を外す（細い画面ではみ出さないように） */
   .close-card th { font-size: 11px; font-weight: 800; color: var(--t-mute); border-bottom: 1px solid var(--t-hair); white-space: nowrap; }
   .close-card tr + tr td { border-top: 1px solid var(--t-hair2); }
   .close-card td.nm { font-weight: 900; white-space: nowrap; }
@@ -1629,7 +1629,7 @@
           var miss = Math.max(0, sd.length - (Number(c.days) || 0));
           row.cells.c = miss ? { ng: 'あと' + miss + '日', sub: '入力 ' + c.days + '日／シフト ' + sd.length + '日' } : { ok: '✓', sub: c.days + '日' };
           if (miss) row.todo.push('稼働費 ' + miss + '日分');
-        } else row.cells.c = { ok: c.days + '日', sub: 'シフトが読めないので比べていません' };
+        } else row.cells.c = { ok: c.days + '日' };
       }
       // 日報（パートナー様）：シフトの日に出ていない日
       if (NIPPOU.indexOf(n) >= 0 && R.isPartner(n)) {
@@ -1638,7 +1638,7 @@
           var nd = data.nippou.days[n] || [], lack = sd.filter(function (ds) { return nd.indexOf(ds) < 0; });
           row.cells.n = lack.length ? { ng: 'あと' + lack.length + '日', sub: listDays(lack) } : { ok: '✓', sub: nd.length + '日' };
           if (lack.length) row.todo.push('日報 ' + lack.length + '日分（' + listDays(lack) + '）');
-        } else row.cells.n = { ok: (data.nippou.days[n] || []).length + '日', sub: 'シフトが読めないので比べていません' };
+        } else row.cells.n = { ok: (data.nippou.days[n] || []).length + '日' };
       }
       // 経費：件数（0件は使っていなければ不要）・商流をまだ選んでいない件数
       if (KEIHI.indexOf(n) >= 0) {

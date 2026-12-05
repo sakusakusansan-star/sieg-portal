@@ -575,8 +575,14 @@
   .close-acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
   .close-acts .ca { flex: 1 1 40%; min-height: 44px; border-radius: 12px; border: 1px solid var(--t-hair); background: var(--t-card); color: var(--t-ink); font-size: 14px; font-weight: 800; }
   .close-acts .ca.hot { background: var(--t-navy1); border-color: var(--t-navy1); color: #fff; }
-  .close-acts .ca.armed { background: var(--t-red); border-color: var(--t-red); }
+  .close-acts .ca.armed { background: var(--t-red); border-color: var(--t-red); color: #fff; }
   .close-acts .ca:disabled { opacity: .5; }
+  .close-acts .ca.wide { flex-basis: 100%; }
+  /* 稼働費の「あと◯日」：押すと、その人の稼働費が開く */
+  .close-card a.go { display: block; min-height: 32px; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .close-card a.go .ng { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .close-card a.go .arr { color: var(--t-red); font-weight: 900; margin-left: 2px; }
+  .close-card a.go:active { opacity: .6; }
   .err-row { padding: 9px 2px; border-top: 1px solid var(--t-hair2); font-size: 12.5px; }
   .err-row:first-child { border-top: 0; }
   .err-row b { font-weight: 900; }
@@ -683,6 +689,10 @@
       <button type="button" class="ca hot" id="close-send">Discordで声をかける</button>
     </div>
     <div class="snote" id="close-msg" aria-live="polite"></div>
+    <div class="close-acts" style="margin-top:14px">
+      <button type="button" class="ca wide" id="close-pdf" disabled>稼働費のPDFを全員分保存</button>
+    </div>
+    <div class="snote" id="pdf-msg" aria-live="polite">入力がある人だけ保存します。前のPDFは新しいものに置き換わります。</div>
     <div class="sec" style="margin-top:18px"><span>最近の不具合（7日）</span><button type="button" id="err-reload">読み直す</button></div>
     <div class="scard" id="err-card" style="margin-top:12px"><div class="snote">—</div></div>
   </div>
@@ -1624,10 +1634,10 @@
         var c = data.commute[n];
         if (!c) row.cells.c = { w: true };
         else if (c.error || c.pending) row.cells.c = { na: '読めません' };
-        else if (c.none) { row.cells.c = { ng: '未入力', sub: 'シートが' + c.sheetMonth + '月のまま' }; row.todo.push('稼働費（' + Number(viewYm.slice(5)) + '月のシートに）'); }
+        else if (c.none) { row.cells.c = { ng: '未入力', sub: 'シートが' + c.sheetMonth + '月のまま', go: n }; row.todo.push('稼働費（' + Number(viewYm.slice(5)) + '月のシートに）'); }
         else if (sd) {
           var miss = Math.max(0, sd.length - (Number(c.days) || 0));
-          row.cells.c = miss ? { ng: 'あと' + miss + '日', sub: '入力 ' + c.days + '日／シフト ' + sd.length + '日' } : { ok: '✓', sub: c.days + '日' };
+          row.cells.c = miss ? { ng: 'あと' + miss + '日', sub: '入力 ' + c.days + '日／シフト ' + sd.length + '日', go: n } : { ok: '✓', sub: c.days + '日' };
           if (miss) row.todo.push('稼働費 ' + miss + '日分');
         } else row.cells.c = { ok: c.days + '日' };
       }
@@ -1659,8 +1669,33 @@
     if (!x) return '<span class="na">—</span>';
     if (x.w) return '<span class="wait">…</span>';
     var main = x.ng ? '<span class="ng">' + esc(x.ng) + '</span>' : x.ok ? '<span class="ok">' + esc(x.ok) + '</span>' : '<span class="na">' + esc(x.na) + '</span>';
-    return main + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '');
+    var sub = x.sub ? '<small>' + esc(x.sub) + '</small>' : '';
+    if (x.go) return '<a class="go" href="' + esc(commuteUrl(x.go)) + '" data-commute="' + esc(x.go) + '" aria-label="' + esc(x.go + 'さんの稼働費を開く（' + x.ng + '）') + '">'
+      + main + '<span class="arr" aria-hidden="true">›</span>' + sub + '</a>';
+    return main + sub;
   }
+  // その人の稼働費を、見ている月で開く。左上の戻るボタンは、みんなの状況へ（&back=team）。
+  // 前の稼働費（社員の11月分まで）は前の画面で開く（?old=1 で、新しい画面へ移らないようにする）
+  function commuteUrl(n) {
+    var tail = '&ym=' + viewYm + '&back=team';
+    return usesPartnerCommute(n) ? '../commute-form/partner.html?staff=' + encodeURIComponent(n) + tail
+      : '../commute-form/index.html?staff=' + encodeURIComponent(n) + '&old=1' + tail;
+  }
+  // 稼働費を開いて、ブラウザの「戻る」で戻ってきたとき（前の画面のまま出る）は、その人の稼働費だけ読み直す
+  var closeGone = '';
+  $('close-card').addEventListener('click', function (e) { var a = e.target.closest('a[data-commute]'); if (a) closeGone = a.getAttribute('data-commute'); });
+  window.addEventListener('pageshow', function (e) {
+    var n = closeGone;
+    if (!e.persisted || !n || !data) return;
+    closeGone = '';
+    commuteOf(n).then(function (c) {
+      if (!c || c.error) return;
+      data.commute[n] = c;
+      if (data.stats) { paintCommuteCells(n); paintCommuteKpi(); renderMoney(); }
+      renderShouryu();
+      saveCache();
+    });
+  });
   var closeText = '';
   function renderClose() {
     if (!data || !data.stats) return;
@@ -1674,6 +1709,7 @@
       + (data.shiftSum ? '' : '<div class="snote">シフト集計が読めないので、稼働費・日報の日数は比べていません。</div>');
     closeText = todo.length ? '【' + m + '月の締め】まだの分の入力をお願いします。\n' + todo.map(function (r) { return '・' + r.name + 'さん：' + r.todo.join('、'); }).join('\n') + '\n（みんなの状況より）' : '';
     $('close-copy').disabled = !closeText; $('close-send').disabled = !closeText;
+    paintPdfBtn();
   }
   $('close-copy').addEventListener('click', function () {
     if (!closeText) return;
@@ -1702,6 +1738,61 @@
     }).catch(function (e) { $('close-msg').textContent = '送れませんでした：' + e.message; })
       .then(function () { b.disabled = !closeText; b.textContent = 'Discordで声をかける'; });
   });
+
+  /* ── 稼働費のPDFを全員分ドライブに保存：その月に入力がある人だけ、1人ずつ順に（同じ名前の前のPDFは GAS が置き換える）。
+     新しい稼働費は exportPdf（名前・月）。前の稼働費（社員の11月分まで）は、シートがその月のままの人だけ exportPdf（フルネーム） ── */
+  function pdfTargets() {
+    return COMMUTE.filter(function (n) {
+      var c = data && data.commute[n];
+      if (!c || c.error || c.pending || c.none) return false;
+      if (!usesPartnerCommute(n) && c.fromHistory) return false;   // シートがもう次の月：ここからは作れない
+      return (Number(c.days) || 0) + (Number(c.irregular) || 0) > 0;
+    });
+  }
+  function exportPdfOf(job) {
+    var opts = { retry: false, timeoutMs: 90000 };
+    if (job.partner) return GasClient.post(R.commutePartnerApi, { action: 'exportPdf', name: job.name, ym: job.ym }, opts);
+    return GasClient.post(COMMUTE_GAS[job.full] || COMMUTE_GAS_DEFAULT, { action: 'exportPdf', staffName: job.full }, opts);
+  }
+  var pdfBusy = false, pdfArmed = 0;
+  function pdfLabel() { return Number(viewYm.slice(5, 7)) + '月分の稼働費PDFを全員分保存'; }
+  function paintPdfBtn() {
+    var b = $('close-pdf');
+    if (pdfBusy || b.classList.contains('armed')) return;
+    var loading = !data || COMMUTE.some(function (n) { return !data.commute[n]; });
+    b.textContent = pdfLabel();
+    b.disabled = loading || !pdfTargets().length;
+  }
+  $('close-pdf').addEventListener('click', function () {
+    var b = this, list = pdfTargets();
+    if (pdfBusy || b.disabled || !list.length) return;
+    if (!b.classList.contains('armed')) {   // 押しまちがい防止：もう一度押すと保存する
+      b.classList.add('armed');
+      b.textContent = '本当に保存する（' + list.length + '人）';
+      clearTimeout(pdfArmed); pdfArmed = setTimeout(function () { b.classList.remove('armed'); paintPdfBtn(); }, 4000);
+      return;
+    }
+    clearTimeout(pdfArmed); b.classList.remove('armed');
+    var ym = viewYm, m = Number(ym.slice(5, 7)), ok = [], ng = [], i = 0, msg = $('pdf-msg');
+    var jobs = list.map(function (n) { return { name: n, ym: ym, partner: usesPartnerCommute(n), full: R.fullName(n) }; });
+    pdfBusy = true; b.disabled = true;
+    (function next() {
+      if (i >= jobs.length) {
+        pdfBusy = false;
+        msg.textContent = (ok.length ? m + '月分のPDFを保存しました（' + ok.length + '人）。' : '') + (ng.length ? '保存できなかった人：' + ng.join('、') : '');
+        paintPdfBtn();
+        return;
+      }
+      var job = jobs[i++];
+      b.textContent = '保存しています…（' + i + '/' + jobs.length + '人）';
+      msg.textContent = job.name + 'さんの分を保存しています…';
+      exportPdfOf(job).then(function (r) {
+        if (r && r.ok) ok.push(job.name);
+        else ng.push(job.name + '（' + ((r && r.error) || '保存できませんでした') + '）');
+      }, function (e) { ng.push(job.name + '（' + e.message + '）'); }).then(next);
+    })();
+  });
+  window.addEventListener('beforeunload', function (e) { if (pdfBusy) { e.preventDefault(); e.returnValue = ''; } });   // 保存の途中で閉じない
 
   /* ── 最近の不具合（各画面が Google とのやりとりに失敗したとき・画面のプログラムが止まったときの記録。日報の GAS から） ── */
   var errLoaded = false;

@@ -153,6 +153,8 @@ button{font-family:inherit;border:none;background:none;color:inherit;cursor:poin
 .tgo:empty{display:none}
 .tbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;min-height:50px;padding:0 10px;border-radius:14px;font-size:15.5px;font-weight:900;letter-spacing:.03em;background:var(--navy);color:#fff}
 .tbtn.sub{flex:none;padding:0 14px;background:var(--sunk);color:var(--ink);font-size:13.5px;font-weight:800}
+.tretry{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--sunk);color:var(--ink);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
+.tretry:disabled{opacity:.6;cursor:default}
 .tbtn.done{background:var(--green-tint);color:var(--green)}
 .tbtn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .tbtn:active{transform:scale(.985)}
@@ -290,10 +292,11 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
 .view > h3.sec{margin-top:26px}
 
 /* ═════ 通信状態 ═════ */
-.off{display:none;align-items:center;gap:9px;background:var(--amber-tint);color:var(--amber);
+/* 名前は netoff（「きょうはシフトなし」などの .off とぶつからないように） */
+.netoff{display:none;align-items:center;gap:9px;background:var(--amber-tint);color:var(--amber);
   border-radius:13px;padding:11px 14px;margin-bottom:14px;font-size:12.5px;font-weight:700}
-.off.show{display:flex}
-.off span{width:7px;height:7px;border-radius:50%;background:var(--amber);flex:none}
+.netoff.show{display:flex}
+.netoff span{width:7px;height:7px;border-radius:50%;background:var(--amber);flex:none}
 
 /* ═════ お知らせ（掲示板） ═════ */
 .notice{background:var(--surface);border-radius:var(--r);box-shadow:var(--lift);
@@ -438,7 +441,7 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
 
   <!-- ══ ホーム ══ -->
   <section class="view on enter pad" id="v-home">
-    <div class="off" id="offline"><span></span>オフラインです。お知らせは最新でない場合があります</div>
+    <div class="netoff" id="offline"><span></span>オフラインです。お知らせは最新でない場合があります</div>
     <div class="hgrid">
       <div class="hmain">
         <!-- 今日の現場（シフトから）。いちばん上に、今日の店・キャリア・取引先と、毎日使うボタン -->
@@ -713,6 +716,28 @@ function loadHome(){
   });
   paintHome();
 }
+/* シフトが読めなかったとき、シフトだけ読み直す（今日の現場の「もう一度読み込む」）。
+   読めたら、ほかの数字といっしょに端末に残す。そのあいだに名前を変えた・全部読み直したときは捨てる */
+var shiftRetrying = false;
+function retryShift(){
+  var me = getStaff(), G = window.GasClient, my = homeGen;
+  if (shiftRetrying || !me || !G || HOME.me !== me) return;
+  var now = new Date(), nx = new Date(now.getFullYear(), now.getMonth() + 1, 1), partner = isPartner(me), skip = function(){ return null; };
+  shiftRetrying = true; paintToday();
+  Promise.all(partner
+    ? [R.shiftPartnerApi ? G.post(R.shiftPartnerApi, { action:'getMyShifts', name:me }, { retry:true }).catch(skip) : null]
+    : [G.get(STAFF_SHIFT_API, { action:'list', name:me, year:now.getFullYear(), month:now.getMonth() + 1 }).catch(skip),
+       G.get(STAFF_SHIFT_API, { action:'list', name:me, year:nx.getFullYear(), month:nx.getMonth() + 1 }).catch(skip)]
+  ).then(function(r){
+    shiftRetrying = false;
+    if (my !== homeGen || HOME.me !== me) return;
+    if (partner) { if (r[0]) HOME.shift = r[0]; }
+    else { if (r[0]) HOME.staffShift = r[0]; if (r[1]) HOME.staffNext = r[1]; }
+    homePromise = Promise.resolve(HOME);
+    paintHome();
+    try { localStorage.setItem(HOME_CACHE, JSON.stringify(HOME)); } catch(e) {}
+  });
+}
 /* ぼのぼの（sieg-buddy.js）がここで読んだものを使う */
 window.siegHomeData = function(){ return homePromise; };
 function paintHome(){ paintToday(); paintHotel(); paintTools(); paintWrapped(); }
@@ -889,6 +914,10 @@ function paintToday(){
     site.className = 'site off';
     site.textContent = t ? t.place : sh ? 'きょうはシフトなし' : 'シフトを読み込めませんでした';
     if (sh && sh.next) meta.innerHTML = '<span>次 ' + esc(sh.next.label) + (sh.next.what ? '　' + esc(sh.next.what) : '') + '</span>';
+    if (!sh) {   // 読めなかった：その場で読み直せるように
+      meta.innerHTML = '<button class="tretry" type="button" id="tRetry"' + (shiftRetrying ? ' disabled' : '') + '>' + (shiftRetrying ? '読み込み中…' : 'もう一度読み込む') + '</button>';
+      $('#tRetry').addEventListener('click', retryShift);
+    }
   }
   // 毎日使うボタン（日報は出した日なら「提出済み」）
   var ds = dailyTools(me), sent = nippouSent(), html = '';

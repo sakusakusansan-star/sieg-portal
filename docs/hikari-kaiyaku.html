@@ -20,11 +20,12 @@
   <div class="page-head">
     <h1>光 解約金・工事費一覧</h1>
     <div class="lede">「いつ契約したか」を聞いて、その列を見ます。</div>
-    <div class="updated">最終更新 2026-10-18　金額はすべて税込</div>
+    <div class="updated">最終更新 2026-12-22　金額はすべて税込</div>
   </div>
 
   <div class="info">
-    <p><b>更新月なら違約金は0円。</b>各社とも<b>契約満了月の当月・翌月・翌々月の3か月間</b>は違約金がかかりません。まずここを確認してください。</p>
+    <p><b>更新月なら違約金は0円。</b>契約満了月とそのあと2か月（J:COMだけは満了月とその前後1か月）はかかりません。まずここを確認してください。</p>
+    <p><b>「2022年6月まで ※」の人も、2025年7月から後に自動更新されていれば右の列</b>（安い方）です。2年契約で左の列のままなのは、奇数の年の1〜6月に契約した人だけです（めやす）。</p>
     <p><b>工事費は「実質無料」でも分割が残っています。</b>途中解約なら残り回数分が一括請求されるので、必ず計算してください。</p>
   </div>
 
@@ -41,61 +42,82 @@
       <h2><span class="mk" style="--c:var(--sg-docomo)" aria-hidden="true">d</span><span class="hk-name">ドコモ光</span></h2>
       <h3>解約違約金</h3>
       <table class="fee">
-        <thead><tr><th scope="col" style="text-align:left">契約した日</th><th scope="col">2022年<br>6月30日まで</th><th scope="col">2022年<br>7月1日から</th></tr></thead>
+        <thead><tr><th scope="col" style="text-align:left">契約した日</th><th scope="col">2022年<br>6月まで ※</th><th scope="col">2022年<br>7月から</th></tr></thead>
         <tbody>
-          <tr><th scope="row">戸建て</th><td>14,300<i>円</i></td><td>5,500<i>円</i></td></tr>
-          <tr><th scope="row">マンション</th><td>8,800<i>円</i></td><td>4,180<i>円</i></td></tr>
+          <tr><th scope="row">戸建て</th><td class="old">14,300<i>円</i></td><td>5,500<i>円</i></td></tr>
+          <tr><th scope="row">マンション</th><td class="old">8,800<i>円</i></td><td>4,180<i>円</i></td></tr>
+          <tr><th scope="row">10ギガ</th><td colspan="2">5,500<i>円</i><small class="n">いつ契約した人も同じ</small></td></tr>
         </tbody>
       </table>
-      <h3>工事費の残り</h3>
-      <p class="kv">総額 <b>19,800円</b> ÷ 24回 ＝ 月々 <b>825円</b><small>「新規工事料実質0円特典」適用なら月額割引で相殺</small></p>
-      <div class="calc"><span>月々</span><input type="number" inputmode="numeric" class="unit" value="825" aria-label="月々の分割額（円）"><span>円 × 残り</span><input type="number" inputmode="numeric" class="rest" placeholder="0" aria-label="残り回数"><span>回</span><span class="out zero">残り回数を入れる</span></div>
+      <p class="note">※ <b>2025年7月から後に自動更新された人は、右の金額</b>です。</p>
+      <h3>工事費の残り<small>申し込んだ時期をえらぶ</small></h3>
+      <div class="units" role="group" aria-label="申し込んだ時期">
+        <button type="button" data-u="1191"><span><b>2026年6月から</b><small>総額28,600円・24回</small></span><em><i>月々</i>1,191円</em></button>
+        <button type="button" data-u="916"><span><b>2024年2月〜2026年5月</b><small>総額22,000円・24回</small></span><em><i>月々</i>916円</em></button>
+      </div>
+      <div class="calc"><span>月々</span><input type="number" inputmode="numeric" class="unit" value="1191" aria-label="月々の分割額（円）"><span>円 × 残り</span><input type="number" inputmode="numeric" class="rest" placeholder="0" aria-label="残り回数"><span>回</span><span class="out zero">残り回数を入れる</span></div>
+      <p class="note">2024年1月までに申し込んだ人（月々825円）は、24回の支払いがもう終わっている時期です。12回払いの人は、月々の金額を打ちかえてください。</p>
+      <p class="note">「工事費実質0円」の特典は、<b>dポイントで24か月に分けて戻る</b>形です。途中で解約すると、残りの工事費は一括で請求されます。</p>
       <h3>撤去工事費</h3>
-      <p class="kv">なし（撤去は任意・費用は発生しない）</p>
+      <p class="kv"><b>0円</b><small>撤去の工事が必要なときも、かかりません</small></p>
       <h3>契約期間</h3>
-      <p class="kv">2年自動更新（更新月は24ヶ月目）</p>
+      <p class="kv">2年・自動更新<small>契約満了月・翌月・翌々月の3か月間は違約金なし</small></p>
       <ul class="memo"><li><b>プロバイダによっては別途解約手続きが必要</b>です。ドコモ光だけ解約して終わりにならないケースがあります。</li></ul>
-      <p class="src">出典 docomo.ne.jp/internet/hikari/charge/ ／ .../procedure/cancellation/（2026年10月確認）</p>
+      <p class="src">出典 docomo.ne.jp/internet/hikari/procedure/cancellation/ ／ docomo.ne.jp/internet/hikari/10g_plan/ ／ docomo.ne.jp/internet/hikari/construction_costs/ ／ docomo.ne.jp/faq/detail?faqId=247429（2026年12月確認）</p>
     </section>
 
-    <section class="box hk" id="softbank" data-search="ソフトバンク光 softbank SB そふとばんく">
+    <section class="box hk" id="softbank" data-search="ソフトバンク光 softbank SB そふとばんく softbank光+ 光プラス">
       <h2><span class="mk" style="--c:var(--sg-softbank)" aria-hidden="true">SB</span><span class="hk-name">ソフトバンク光</span></h2>
+      <p class="note">2026年12月から、名前が「SoftBank 光+」に変わりました。</p>
       <h3>契約解除料</h3>
       <table class="fee">
-        <thead><tr><th scope="col" style="text-align:left">契約した日</th><th scope="col">2022年<br>6月30日まで</th><th scope="col">2022年<br>7月1日から</th></tr></thead>
+        <thead><tr><th scope="col" style="text-align:left">契約した日</th><th scope="col">2022年<br>6月まで ※</th><th scope="col">2022年<br>7月から</th></tr></thead>
         <tbody>
-          <tr><th scope="row">戸建て（2年）</th><td>10,450<i>円</i></td><td>5,720<i>円</i><small>26年12月〜 6,050円</small></td></tr>
-          <tr><th scope="row">マンション<br>（2年）</th><td>10,450<i>円</i></td><td>4,180<i>円</i><small>26年12月〜 4,510円</small></td></tr>
-          <tr><th scope="row">戸建て（5年）</th><td>16,500<i>円</i></td><td>5,170<i>円</i><small>26年12月〜 5,500円</small></td></tr>
-          <tr><th scope="row">10ギガ</th><td class="none">—</td><td>6,380<i>円</i><small class="n">値上げ対象外</small></td></tr>
+          <tr><th scope="row">戸建て（2年）</th><td class="old">10,450<i>円</i></td><td>5,720<i>円</i><small>値上げ後 6,050円</small></td></tr>
+          <tr><th scope="row">マンション<br>（2年）</th><td class="old">10,450<i>円</i></td><td>4,180<i>円</i><small>値上げ後 4,510円</small></td></tr>
+          <tr><th scope="row">戸建て（5年）</th><td class="old">16,500<i>円</i></td><td>5,170<i>円</i><small>値上げ後 5,500円</small></td></tr>
+          <tr><th scope="row">10ギガ（2年）</th><td class="old">10,450<i>円</i></td><td>6,380<i>円</i><small class="n">値上げなし</small></td></tr>
         </tbody>
       </table>
-      <ul class="memo" style="margin-top:10px"><li><b>解除料は原則、契約プランの月額料金相当額です。</b>上は代表的な自動更新プランの金額です。割引適用やプラン変更がある場合は、<b>My SoftBankで解約予定月を選んで合計額を確認</b>してください。</li><li><b>2026年12月1日から月額料金が改定</b>されました（10ギガは対象外）。</li></ul>
-      <h3>工事費の残り</h3>
-      <p class="kv">総額 <b>26,400円</b> ÷ 24回 ＝ 月々 <b>1,100円</b><small>My SoftBankで解約予定月を選ぶと、解除料と残債の合計が出ます</small></p>
-      <div class="calc"><span>月々</span><input type="number" inputmode="numeric" class="unit" value="1100" aria-label="月々の分割額（円）"><span>円 × 残り</span><input type="number" inputmode="numeric" class="rest" placeholder="0" aria-label="残り回数"><span>回</span><span class="out zero">残り回数を入れる</span></div>
+      <p class="note">※ <b>2025年7月から後に自動更新された人は、右の金額</b>です。</p>
+      <p class="note"><b>「値上げ後」になる時期は人によってちがいます。</b>2026年12月から後に契約満了月をむかえた人は、その次の月から。12月から新しく申し込んだ人は、はじめから値上げ後です。</p>
+      <ul class="memo" style="margin-top:12px"><li>解除料は原則、契約プランの月額料金と同じ額です。割引やプラン変更がある人は、<b>My SoftBankで解約予定月を選ぶと、解除料と工事費の残りの合計</b>が出ます。</li></ul>
+      <h3>工事費の残り<small>申し込んだ時期をえらぶ</small></h3>
+      <div class="units" role="group" aria-label="申し込んだ時期">
+        <button type="button" data-u="1980"><span><b>2026年6月から</b><small>総額47,520円・24回</small></span><em><i>月々</i>1,980円</em></button>
+        <button type="button" data-u="1320"><span><b>2024年2月〜2026年5月</b><small>総額31,680円・24回</small></span><em><i>月々</i>1,320円</em></button>
+      </div>
+      <div class="calc"><span>月々</span><input type="number" inputmode="numeric" class="unit" value="1980" aria-label="月々の分割額（円）"><span>円 × 残り</span><input type="number" inputmode="numeric" class="rest" placeholder="0" aria-label="残り回数"><span>回</span><span class="out zero">残り回数を入れる</span></div>
+      <p class="note">2024年1月までの申込は総額26,400円で、24回払い（月々1,100円）ならもう終わっている時期です。<b>5年契約の人は36・48・60回払いも選べる</b>ので、まだ残っていることがあります。</p>
+      <p class="note">立ち会いなしの工事だった人は、総額4,620円（2026年6月からは5,280円）です。</p>
       <h3>撤去工事費</h3>
-      <p class="kv">なし（撤去工事は不要）</p>
+      <p class="kv">なし（撤去工事は不要）<small>公式サイトには金額の案内が見つかりません。撤去したいと言われたら、窓口で確認してもらってください</small></p>
       <h3>契約期間</h3>
-      <p class="kv">2年 または 5年自動更新</p>
+      <p class="kv">2年 または 5年・自動更新<small>契約満了月・翌月・翌々月の3か月間は違約金なし</small></p>
       <ul class="memo good" style="margin-top:20px"><li>他社から乗り換えるお客様には「あんしん乗り換えキャンペーン」で<b>他社違約金を最大10万円還元</b>（条件・時期により変動。最新の公式条件を確認）。</li></ul>
-      <p class="src">出典 softbank.jp/internet/sbhikari/price/ ／ softbank.jp/internet/special/information2026/（2026年10月確認）</p>
+      <p class="src">出典 softbank.jp/internet/cancellation-fee/ ／ softbank.jp/internet/special/information2026/ ／ softbank.jp/internet/info/service/20260515a/ ／ softbank.jp/support/faq/view/14919（2026年12月確認）</p>
     </section>
 
     <section class="box hk" id="au" data-search="auひかり au エーユー KDDI">
       <h2><span class="mk" style="--c:var(--sg-au)" aria-hidden="true">au</span><span class="hk-name">auひかり</span></h2>
+      <div class="limited" data-until="2027-01-31">
+        <p class="limited-h"><b>値上げが理由なら<wbr>違約金0円</b><span class="pill left"></span></p>
+        <p>1月からの値上げ（月330円）を理由に<b>2027年1月31日まで</b>に申し出て、<b>2月28日まで</b>に解約の手続きが終わった人。プロバイダが au one net・BIGLOBE・@nifty の人が対象です（ほかのプロバイダはそこへ確認。auひかりプラスは対象外）。</p>
+        <p>工事費の残りは別です。申し出のときに確認してもらってください。</p>
+      </div>
       <h3>解約違約金</h3>
       <table class="fee">
-        <thead><tr><th scope="col" style="text-align:left">契約した日</th><th scope="col">2022年<br>6月30日まで</th><th scope="col">2022年<br>7月1日から</th></tr></thead>
+        <thead><tr><th scope="col" style="text-align:left">契約した日</th><th scope="col">2022年<br>6月まで ※</th><th scope="col">2022年<br>7月から</th></tr></thead>
         <tbody>
-          <tr><th scope="row">ホーム<br>ずっとギガ得<wbr>プラン</th><td>16,500<i>円</i></td><td>4,730<i>円</i></td></tr>
-          <tr><th scope="row">ホーム<br>ギガ得プラン</th><td>10,450<i>円</i></td><td>4,460<i>円</i></td></tr>
-          <tr><th scope="row">マンション<br>お得プラン</th><td>10,450<i>円</i></td><td>2,730<i>円</i></td></tr>
-          <tr><th scope="row">マンション<br>お得プランA</th><td>7,700<i>円</i></td><td>2,290<i>円</i></td></tr>
-          <tr><th scope="row">標準プラン</th><td class="none">—</td><td>0<i>円</i></td></tr>
+          <tr><th scope="row">ホーム<br>ずっとギガ得<wbr>（3年）</th><td class="old">16,500<i>円</i></td><td>4,730<i>円</i></td></tr>
+          <tr><th scope="row">ホーム<br>ギガ得（2年）</th><td class="old">10,450<i>円</i></td><td>4,460<i>円</i></td></tr>
+          <tr><th scope="row">マンション<br>お得プラン</th><td class="old">10,450<i>円</i></td><td>2,730<i>円</i></td></tr>
+          <tr><th scope="row">マンション<br>お得プランA</th><td class="old">7,700<i>円</i></td><td>2,290<i>円</i></td></tr>
+          <tr><th scope="row">標準プラン</th><td colspan="2">0<i>円</i><small class="n">契約期間なし</small></td></tr>
         </tbody>
       </table>
-      <ul class="memo" style="margin-top:10px"><li><b>プラン名で金額が変わります。</b>「戸建て＝4,730円」ではなく、ずっとギガ得なら4,730円、ギガ得なら4,460円です。</li></ul>
+      <p class="note">※ <b>2025年7月から後に自動更新された人は、右の金額</b>です。</p>
+      <ul class="memo" style="margin-top:12px"><li><b>プラン名で金額が変わります。</b>「戸建て＝4,730円」ではなく、ずっとギガ得なら4,730円、ギガ得なら4,460円です。</li><li>ずっとギガ得プランは、<b>2027年1月から「ギガ得プラン（3年）」という名前</b>になります。</li></ul>
       <h3>撤去工事費<small>金額が大きいので注意</small></h3>
       <table class="fee">
         <thead><tr><th scope="col" style="text-align:left">契約した日</th><th scope="col">2018年<br>2月28日以前</th><th scope="col">2018年3月1日<br>以降のホーム</th></tr></thead>
@@ -103,101 +125,133 @@
           <tr><th scope="row">撤去する場合</th><td>11,000<i>円</i></td><td>31,680<i>円</i></td></tr>
         </tbody>
       </table>
-      <p class="kv"><small style="margin-top:8px"><b>撤去は原則任意です。</b>解約後も光ケーブル・光コンセントは残置されます。撤去を希望する場合のみ上の費用がかかります。マンションタイプは原則、撤去工事は不要です。</small></p>
-      <h3>工事費の残り</h3>
-      <p class="kv">総額 <b>48,950円</b> ÷ 23回 ＝ 月々 <b>2,128円</b><small>初回のみ2,134円。「初期費用相当額割引」で実質無料（月額割引で相殺）</small></p>
-      <div class="calc"><span>月々</span><input type="number" inputmode="numeric" class="unit" value="2128" aria-label="月々の分割額（円）"><span>円 × 残り</span><input type="number" inputmode="numeric" class="rest" placeholder="0" aria-label="残り回数"><span>回</span><span class="out zero">残り回数を入れる</span></div>
+      <p class="note"><b>撤去は原則任意です。</b>解約後も光ケーブル・光コンセントは残置されます。撤去を希望する場合のみ上の費用がかかります。マンションタイプは原則、撤去工事は不要です。</p>
+      <h3>工事費の残り<small>プランと申し込んだ時期をえらぶ</small></h3>
+      <div class="units" role="group" aria-label="プランと申し込んだ時期">
+        <button type="button" data-u="1398"><span><b>ずっとギガ得（3年）</b><small><span>2025年7月から</span><span>48,950円・35回</span></small></span><em><i>月々</i>1,398円</em></button>
+        <button type="button" data-u="2128"><span><b>ギガ得（2年）・標準</b><small><span>2025年7月から</span><span>48,950円・23回</span></small></span><em><i>月々</i>2,128円</em></button>
+        <button type="button" data-u="1178"><span><b>ずっとギガ得（3年）</b><small><span>2025年6月まで</span><span>41,250円・35回</span></small></span><em><i>月々</i>1,178円</em></button>
+        <button type="button" data-u="1793"><span><b>ギガ得（2年）・標準</b><small><span>2025年6月まで</span><span>41,250円・23回</span></small></span><em><i>月々</i>1,793円</em></button>
+        <button type="button" data-u="1434"><span><b>マンション</b><small>33,000円・23回</small></span><em><i>月々</i>1,434円</em></button>
+      </div>
+      <div class="calc"><span>月々</span><input type="number" inputmode="numeric" class="unit" value="1398" aria-label="月々の分割額（円）"><span>円 × 残り</span><input type="number" inputmode="numeric" class="rest" placeholder="0" aria-label="残り回数"><span>回</span><span class="out zero">残り回数を入れる</span></div>
+      <p class="note">解約すると残りは一括請求ですが、<b>使った長さに応じて減らされる</b>ので、この計算より安くなることがあります。2021年7月〜2022年6月の申込は、60回払い（月々687円）のこともあります。</p>
+      <p class="note">「実質無料」は、月額からの割引で相殺する形です。</p>
       <h3>契約期間</h3>
-      <p class="kv">2年自動更新（ずっとギガ得プラン等）</p>
+      <p class="kv">ずっとギガ得は3年、ほかは2年・自動更新<small>契約満了月・翌月・翌々月の3か月間は違約金なし。標準プランは契約期間なし</small></p>
       <ul class="memo"><li><b>au one net以外のプロバイダは、各社の窓口で別途解約手続きが必要</b>です。</li></ul>
-      <p class="src">出典 au.com/support/service/internet/procedure/contract/cancel/ ／ au.com/information/notice_internet/service/20250630-01/（2026年10月確認）</p>
+      <p class="src">出典 au.com/support/service/internet/procedure/contract/cancel/ ／ au.com/information/notice_internet/service/20261016-01/ ／ au.com/information/notice_internet/service/20250606-01/ ／ au.com/information/notice_internet/service/20250630-01/（2026年12月確認）</p>
     </section>
 
     <section class="box hk" id="nuro" data-search="NURO ニューロ nuro光">
       <h2><span class="mk" aria-hidden="true">N</span><span class="hk-name">NURO光</span></h2>
       <h3>解約違約金</h3>
-      <table class="fee">
-        <thead><tr><th scope="col" style="text-align:left">契約した日</th><th scope="col">2022年<br>6月30日まで</th><th scope="col">2022年<br>7月1日から</th></tr></thead>
+      <table class="fee nw">
+        <thead><tr><th scope="col" style="text-align:left">契約した日</th><th scope="col">2022年<br>6月まで ※</th><th scope="col">2022年7月〜<br>2026年8月</th></tr></thead>
         <tbody>
-          <tr><th scope="row">戸建て&nbsp;2ギガ<br>（2年）</th><td class="span" rowspan="5">10,450<i>円</i><small class="n">戸建て・マンション<br>2年／3年とも</small></td><td>3,740<i>円</i></td></tr>
-          <tr><th scope="row">戸建て&nbsp;2ギガ<br>（3年）</th><td>3,850<i>円</i></td></tr>
-          <tr><th scope="row">戸建て&nbsp;10ギガ<br>（3年）</th><td>4,400<i>円</i></td></tr>
-          <tr><th scope="row">マンション&nbsp;2ギガ<br>（2年）</th><td>363<i>円</i></td></tr>
-          <tr><th scope="row">マンション&nbsp;2ギガ<br>（3年）</th><td>528<i>円</i></td></tr>
-          <tr><th scope="row">契約期間なし<br>プラン</th><td class="none">—</td><td>0<i>円</i></td></tr>
+          <tr><th scope="row">戸建て<br>2ギガ（2年）</th><td class="span old" rowspan="5">10,450<i>円</i><small class="n">戸建て・マンション<br>2年／3年とも</small></td><td>3,740<i>円</i></td></tr>
+          <tr><th scope="row">戸建て<br>2ギガ（3年）</th><td>3,850<i>円</i></td></tr>
+          <tr><th scope="row">戸建て<br>10ギガ（3年）</th><td>4,400<i>円</i></td></tr>
+          <tr><th scope="row">マンション<br>2ギガ（2年）</th><td>363<i>円</i></td></tr>
+          <tr><th scope="row">マンション<br>2ギガ（3年）</th><td>528<i>円</i></td></tr>
+          <tr><th scope="row">マンション<br>10ギガ（3年）</th><td class="none">—</td><td>1,078<i>円</i></td></tr>
+          <tr><th scope="row">One・期間なし</th><td colspan="2">0<i>円</i></td></tr>
         </tbody>
       </table>
-      <ul class="memo good"><li><b>マンションは数百円です。</b>違約金を理由に渋られたら、この金額を出せば話が早いです。2024年10月10日以降の集合住宅プランは<b>解除料そのものがありません</b>。</li></ul>
-      <h3>工事費の残り</h3>
-      <p class="kv">総額 <b>44,000円</b></p>
-      <div class="units" role="group" aria-label="月々の金額"><button type="button" data-u="1222">3年契約（36回）<br>月々1,222円</button><button type="button" data-u="1833">2年契約（24回）<br>月々1,833円</button></div>
+      <p class="note">※ <b>2025年7月から後に自動更新された人は、右の金額</b>です。</p>
+      <table class="fee" style="margin-top:14px">
+        <thead><tr><th scope="col" style="text-align:left">2026年9月から<br>（3年契約）</th><th scope="col">ふつうの<br>プラン</th><th scope="col">10ギガ</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">戸建て（H）</th><td>3,643<i>円</i></td><td>4,523<i>円</i></td></tr>
+          <tr><th scope="row">マンション（M）</th><td>2,653<i>円</i></td><td>4,193<i>円</i></td></tr>
+        </tbody>
+      </table>
+      <ul class="memo good" style="margin-top:12px"><li><b>2026年8月までのマンションは、数百円から千円ほどです。</b>違約金を理由に渋られたら、この金額を出せば話が早いです。2024年10月10日〜2026年8月に申し込んだマンションは<b>解除料そのものがありません</b>。</li></ul>
+      <h3>工事費の残り<small>契約の種類をえらぶ</small></h3>
+      <div class="units" role="group" aria-label="契約の種類">
+        <button type="button" data-u="1222"><span><b>3年契約</b><small><span>2026年8月まで</span><span>44,000円・36回</span></small></span><em><i>月々</i>1,222円</em></button>
+        <button type="button" data-u="1833"><span><b>2年・期間なし・マンション</b><small><span>2026年8月まで</span><span>44,000円・24回</span></small></span><em><i>月々</i>1,833円</em></button>
+        <button type="button" data-u="2062"><span><b>One</b><small>49,500円・24回</small></span><em><i>月々</i>2,062円</em></button>
+        <button type="button" data-u="1527"><span><b>H・M</b><small><span>2026年9月から</span><span>55,000円・36回</span></small></span><em><i>月々</i>1,527円</em></button>
+      </div>
       <div class="calc"><span>月々</span><input type="number" inputmode="numeric" class="unit" value="1222" aria-label="月々の分割額（円）"><span>円 × 残り</span><input type="number" inputmode="numeric" class="rest" placeholder="0" aria-label="残り回数"><span>回</span><span class="out zero">残り回数を入れる</span></div>
       <h3>撤去工事費</h3>
-      <p class="kv">なし（撤去は任意・費用は発生しない）</p>
+      <p class="kv">任意。撤去しなければ0円<small>撤去を希望すると <b>11,000円</b>（One と、2026年9月からのプランは <b>19,800円</b>）</small></p>
       <h3>契約期間</h3>
-      <p class="kv">2年 または 3年自動更新（満了月を含む3か月間は無料解約期間）</p>
+      <p class="kv">2年 または 3年・自動更新<small>契約満了月・翌月・翌々月の3か月間は違約金なし。One・期間なしはいつでも0円</small></p>
       <ul class="memo"><li>解約は<b>NUROマイページから</b>。電話窓口では受け付けていません。</li></ul>
-      <p class="src">出典 support.nuro.jp/faqsupport/nuro/web/knowledge7067.html ／ nuro.jp/hikari/price/rel_price.html（2026年10月確認）</p>
+      <p class="src">出典 support.nuro.jp/faqsupport/nuro/web/knowledge7067.html ／ nuro.jp/hikari/price/rel_price.html ／ nuro.jp/news_release/20250602/ ／ nuro.jp/news_release/20260817/new-plan.pdf（2026年12月確認）</p>
     </section>
 
     <section class="box hk" id="bbiq" data-search="BBIQ ビビック QTnet 九電 きゅうでん">
       <h2><span class="mk" aria-hidden="true">B</span><span class="hk-name">BBIQ</span></h2>
       <h3>解約違約金</h3>
       <table class="fee">
-        <thead><tr><th scope="col" style="text-align:left">2022年7月1日から の契約</th><th></th></tr></thead>
-        <tbody><tr><th scope="row">前月利用プランの<br>月額基本料1か月分相当</th><td><small class="n">例：1ギガ戸建て</small>5,500<i>円相当</i></td></tr></tbody>
-      </table>
-      <table class="fee" style="margin-top:10px">
-        <thead><tr><th scope="col" style="text-align:left">2022年6月30日まで の契約</th><th></th></tr></thead>
+        <thead><tr><th scope="col" style="text-align:left">つづけて割</th><th scope="col">あり<br>（3年契約）</th><th scope="col">なし</th></tr></thead>
         <tbody>
-          <tr><th scope="row">12か月未満</th><td>27,060<i>円</i></td></tr>
-          <tr><th scope="row">12〜18か月未満</th><td>22,000<i>円</i></td></tr>
-          <tr><th scope="row">18〜24か月未満</th><td>11,000<i>円</i></td></tr>
+          <tr><th scope="row">1ギガ戸建て</th><td>4,950<i>円</i></td><td>5,500<i>円</i></td></tr>
+          <tr><th scope="row">0円になる時期</th><td><small class="n">36・37・38<br>か月目</small></td><td><small class="n">24か月を<br>すぎたら</small></td></tr>
         </tbody>
       </table>
-      <h3>工事費の残り</h3>
-      <p class="kv">総額 <b>43,560円</b><small>「標準工事費相当割」で実質無料</small></p>
-      <div class="units" role="group" aria-label="月々の金額"><button type="button" data-u="1815">24回<br>月々1,815円</button><button type="button" data-u="1210">36回<br>月々1,210円</button></div>
-      <div class="calc"><span>月々</span><input type="number" inputmode="numeric" class="unit" value="1815" aria-label="月々の分割額（円）"><span>円 × 残り</span><input type="number" inputmode="numeric" class="rest" placeholder="0" aria-label="残り回数"><span>回</span><span class="out zero">残り回数を入れる</span></div>
+      <p class="note">ほかのコースも、<b>前の月の月額基本料1か月分</b>です（つづけて割・九電グループまとめてあんしん割を引いた額）。</p>
+      <p class="note"><b>2022年6月までの契約：</b>つづけて割なしは、もう24か月をすぎているので<b>0円</b>。つづけて割ありで2025年7月から後にまだ更新していない人は、16,500円〜33,000円と高いままなので、電話で確認してもらってください。</p>
+      <h3>工事費の残り<small>つづけて割があるかをえらぶ</small></h3>
+      <div class="units" role="group" aria-label="つづけて割があるか">
+        <button type="button" data-u="1210"><span><b>つづけて割あり</b><small>総額43,560円・36回</small></span><em><i>月々</i>1,210円</em></button>
+        <button type="button" data-u="1815"><span><b>つづけて割なし</b><small>総額43,560円・24回</small></span><em><i>月々</i>1,815円</em></button>
+      </div>
+      <div class="calc"><span>月々</span><input type="number" inputmode="numeric" class="unit" value="1210" aria-label="月々の分割額（円）"><span>円 × 残り</span><input type="number" inputmode="numeric" class="rest" placeholder="0" aria-label="残り回数"><span>回</span><span class="out zero">残り回数を入れる</span></div>
+      <p class="note">「標準工事費相当割」で実質無料です。</p>
       <h3>撤去工事費</h3>
-      <table class="fee"><tbody>
-        <tr><th scope="row">ケーブル残置（宅内機器のみ回収）</th><td>0<i>円</i></td></tr>
-        <tr><th scope="row">引込線まで全撤去する場合</th><td>11,000<i>円</i></td></tr>
-      </tbody></table>
-      <p class="kv"><small>どちらも任意。<b>機器回収だけなら無料</b>なので、そちらを案内してください。</small></p>
+      <table class="fee">
+        <thead><tr><th scope="col" style="text-align:left">申し込んだ日</th><th scope="col">2022年<br>6月まで</th><th scope="col">2022年<br>7月から</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">機器の回収だけ<br>（線は残す）</th><td class="span" rowspan="2">5,500<i>円</i><small class="n">09年11月まで<br>の申込は0円</small></td><td>0<i>円</i></td></tr>
+          <tr><th scope="row">引込線まで<br>全部撤去</th><td>11,000<i>円</i></td></tr>
+        </tbody>
+      </table>
+      <p class="note">2022年7月からの申込なら<b>機器の回収だけで無料</b>なので、そちらを案内してください。</p>
       <h3>契約期間</h3>
-      <p class="kv">24か月（つづけて割の適用中は36か月自動更新）<small>更新月を含む3か月間なら違約金なし</small></p>
+      <p class="kv">24か月（つづけて割の適用中は36か月・自動更新）</p>
       <ul class="memo"><li><b>Webでは解約できません。電話のみです。</b>九州電力のセット割が絡むことが多いので、そちらの扱いも確認してください。</li></ul>
-      <p class="src">出典 support.bbiq.jp/internet/procedure/010300001174/ ／ bbiq.jp/hikari/（2026年10月確認）</p>
+      <div class="c-act"><a class="tel" href="tel:0120863727"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 4.5-2 2.2a13 13 0 0 0 6.3 6.3l2.2-2 4.5 3v2a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg>0120-86-3727</a><div class="dial"><b>2→1→5</b>をおす</div></div>
+      <p class="note">QTnetお客さまセンター（9:00〜18:00・年中無休）。BBIQライトは別の窓口で、0120-91-4177 です。</p>
+      <p class="src">出典 support.bbiq.jp/internet/procedure/010300001174/ ／ support.bbiq.jp/internet/procedure/cancel/010308000006/ ／ bbiq.jp/hikari/internet/price/（2026年12月確認）</p>
     </section>
 
     <section class="box hk" id="jcom" data-search="JCOM J:COM ジェイコム jcom net">
       <h2><span class="mk" aria-hidden="true">J</span><span class="hk-name">J:COM NET</span></h2>
-      <h3>解約違約金</h3>
+      <h3>解約違約金<small>2年契約</small></h3>
       <table class="fee">
-        <thead><tr><th scope="col" style="text-align:left">契約した日</th><th scope="col">2022年<br>6月30日まで</th><th scope="col">2022年<br>7月1日から</th></tr></thead>
+        <thead><tr><th scope="col" style="text-align:left">コース</th><th scope="col">戸建て</th><th scope="col">集合住宅</th></tr></thead>
         <tbody>
-          <tr><th scope="row">戸建て 1G</th><td>5,610<i>円</i></td><td>5,610<i>円</i></td></tr>
-          <tr><th scope="row">集合住宅 1G</th><td>5,280<i>円</i></td><td>5,280<i>円</i></td></tr>
-          <tr><th scope="row">戸建て 10G</th><td>6,710<i>円</i></td><td>6,160<i>円</i></td></tr>
-          <tr><th scope="row">集合住宅 10G</th><td>5,830<i>円</i></td><td>6,380<i>円</i></td></tr>
+          <tr><th scope="row">320M</th><td>5,060<i>円</i></td><td>4,730<i>円</i></td></tr>
+          <tr><th scope="row">1G</th><td>5,610<i>円</i></td><td>5,280<i>円</i></td></tr>
+          <tr><th scope="row">10G</th><td>6,160<i>円</i><small>25年11月5日までの<br>加入は 6,710円</small></td><td>6,380<i>円</i></td></tr>
+          <tr><th scope="row">光(N) 1G</th><td>5,808<i>円</i></td><td>5,258<i>円</i></td></tr>
+          <tr><th scope="row">光(N) 10G</th><td colspan="2">6,886<i>円</i><small class="n">戸建て・集合住宅とも</small></td></tr>
         </tbody>
       </table>
-      <p class="kv"><small style="margin-top:8px"><b>1Gコースは契約時期で金額が変わりません。</b>10Gだけ差があります。</small></p>
-      <p class="kv"><small style="margin-top:4px"><b>J:COM NET 光(N)</b>（NTT回線）の場合：1G 戸建て 5,808円 ／ 集合住宅 5,258円、10G 6,886円</small></p>
-      <h3>工事費の残り</h3>
-      <p class="kv">総額 <b>23,760円</b> ÷ 24回 ＝ 月々 <b>990円</b><small>「新規加入基本工事費実質0円」で実質無料（月額割引で相殺）</small></p>
+      <p class="note"><b>違約金がかからないのは、満了月とその前後1か月</b>です（ほかの会社とちがいます）。光(N) は NTT回線を使うコースです。</p>
+      <p class="note"><b>2022年6月までの契約</b>は、加入したときの書類（重要事項説明書）の金額で、上とちがうことがあります。マイページの「ご契約中の長期プラン」か窓口で確認してもらってください。</p>
+      <h3>工事費の残り<small>住まいをえらぶ</small></h3>
+      <div class="units" role="group" aria-label="住まい">
+        <button type="button" data-u="990"><span><b>戸建て（ネットだけ）</b><small>総額23,760円・24回</small></span><em><i>月々</i>990円</em></button>
+        <button type="button" data-u="1980"><span><b>戸建て（テレビも契約）</b><small>総額47,520円・24回</small></span><em><i>月々</i>1,980円</em></button>
+        <button type="button" data-u="770"><span><b>集合住宅</b><small>総額18,480円・24回</small></span><em><i>月々</i>770円</em></button>
+      </div>
       <div class="calc"><span>月々</span><input type="number" inputmode="numeric" class="unit" value="990" aria-label="月々の分割額（円）"><span>円 × 残り</span><input type="number" inputmode="numeric" class="rest" placeholder="0" aria-label="残り回数"><span>回</span><span class="out zero">残り回数を入れる</span></div>
+      <p class="note">集合住宅は12回払い（月々1,540円）のこともあります。「工事費実質0円」は月額の割引で相殺する形なので、<b>解約すると割引が終わり、残りが一括請求</b>になります。</p>
       <h3>撤去工事費</h3>
       <p class="kv">引込線を撤去する場合 <b>10,780円</b><small>任意。撤去しなければ費用は発生しません</small></p>
       <h3>契約期間</h3>
-      <p class="kv">2年自動更新<small>最低利用期間3か月のサービスもあります</small></p>
+      <p class="kv">2年・自動更新<small>最低利用期間3か月のサービスもあります</small></p>
       <ul class="memo"><li>TV・電話とのセット契約が絡むことが多く、<b>総額は条件で大きく変わります</b>。キャッシュバックの条件も残っていることがあるので、マイページか窓口で確認してもらってください。</li></ul>
-      <p class="src">出典 jcom.co.jp/price/ ／ jcom.co.jp/price/hikari-n/（2026年10月確認）</p>
+      <p class="src">出典 jcom.co.jp/service/net/course/ ／ jcom.co.jp/price/hikari-n/ ／ jcom.co.jp/price/fee/ ／ notices.jcom.co.jp/notice/93846.html（2026年12月確認）</p>
     </section>
 
   <div class="foot">
-    ここの数字は各社公式サイトを確認した<b>2026年10月時点</b>のものです。
+    ここの数字は各社公式サイトを確認した<b>2026年12月時点</b>のものです。
     キャンペーンや個別条件で変わるため、確定額はお客様ご本人のマイページ・窓口で確認してもらってください。<br><br>
     <b>実際の請求額が違っていたら共有をお願いします。すぐ直します。</b>
   </div>

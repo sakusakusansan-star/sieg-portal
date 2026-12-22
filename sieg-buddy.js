@@ -113,7 +113,7 @@
     if (window.SiegProducts) return Promise.resolve(window.SiegProducts);
     return new Promise(function (ok, ng) {
       var s = document.createElement('script');
-      s.src = 'sieg-products.js';
+      s.src = 'sieg-products.js?v=2';
       s.onload = function () { window.SiegProducts ? ok(window.SiegProducts) : ng(new Error('no products')); };
       s.onerror = ng;
       document.head.appendChild(s);
@@ -179,8 +179,8 @@
         var pos = 1, above = null;
         people.forEach(function (n) { if (pw[n] > mine) { pos++; if (above === null || pw[n] < above) above = pw[n]; } });
         out.push(pos === 1 ? 'いま 1位だよ！ すごい！' : 'いま ' + pos + '位！ あと ' + (above - mine + 1).toLocaleString('ja-JP') + 'pt で ' + (pos - 1) + '位');
-        var next = null; (PR.RANKS || []).forEach(function (x) { if (!next && mine < x[1]) next = x; });
-        out.push(next ? 'あと ' + (next[1] - mine).toLocaleString('ja-JP') + 'pt で ' + next[0] + 'ランク！' : 'Sランク たっせい！ さいこう！');
+        var next = null, top = ''; (PR.RANKS || []).forEach(function (x) { if (!next && mine < x[1]) next = x; top = x[0]; });
+        out.push(next ? 'あと ' + (next[1] - mine).toLocaleString('ja-JP') + 'pt で ' + next[0] + 'ランク！' : top + 'ランク たっせい！ さいこう！');
         out.push('こんげつ ' + mine.toLocaleString('ja-JP') + 'pt！ いいかんじ');
       }
     }

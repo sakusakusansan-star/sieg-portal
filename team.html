@@ -553,8 +553,11 @@
   .pd-fig img { position: absolute; inset: 4px 4px 0; width: calc(100% - 8px); height: calc(100% - 4px); object-fit: contain; object-position: bottom; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.35)); }
   .pd-fig.has b { display: none; }
   .pd-nm { display: flex; align-items: center; gap: 8px; }
-  .pd-rank { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; font-size: 14px; font-weight: 900; color: #2A1D00; flex: none; }
-  .pd-rank.rS { background: linear-gradient(135deg, #FFF0A8, #FFC93C 45%, #FF7A45 75%, #C69CFF); }
+  .pd-rank { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 8px; font-size: 14px; font-weight: 900; color: #2A1D00; flex: none; }
+  .pd-rank.r神 { background: linear-gradient(180deg,#FFD84A,#FF8A3D 60%,#F0653F); }
+  .pd-rank.rSSS { background: linear-gradient(115deg,#29C4D8,#6B6BFF 38%,#E0489B 70%,#FF8A3D); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+  .pd-rank.rSS { background: linear-gradient(180deg,#FF7A5E,#E0353A 48%,#A8123A); color: #fff; }
+  .pd-rank.rS { background: linear-gradient(135deg, #FFE27A, #FFC93C 45%, #F08A00); }
   .pd-rank.rA { background: linear-gradient(135deg, #FFE0A0, #FF8A3D); }
   .pd-rank.rB { background: #D3DBEA; color: #212A34; }
   .pd-rank.rC { background: #C98A55; color: #2B1703; }
@@ -755,7 +758,7 @@
 <script src="sieg-nav.js"></script>
 <script src="sieg-roster.js"></script>
 <script src="sieg-shift.js"></script>
-<script src="sieg-products.js"></script>
+<script src="sieg-products.js?v=2"></script>
 <script>
 (function () {
   'use strict';

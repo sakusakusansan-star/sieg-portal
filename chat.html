@@ -81,8 +81,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .card .row+.row{border-top:1px solid var(--line)}
 .card .row b{color:var(--ink);font-weight:900}
 .card .row .r{margin-left:auto;font-weight:900;color:var(--ink)}
-.rk{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#FFE0A0,#FF8A3D);color:#3A2400;font-weight:900;display:grid;place-items:center;font-size:17px;flex:none}
-.rk.S{background:linear-gradient(135deg,#FFF0A8,#FFC93C 45%,#FF7A45 75%,#C69CFF)}
+.rk{min-width:34px;height:34px;padding:0 7px;border-radius:10px;background:linear-gradient(135deg,#FFE0A0,#FF8A3D);color:#3A2400;font-weight:900;display:grid;place-items:center;font-size:17px;flex:none}
+.rk.神{background:linear-gradient(180deg,#FFD84A,#FF8A3D 60%,#F0653F)}.rk.SSS{background:linear-gradient(115deg,#29C4D8,#6B6BFF 38%,#E0489B 70%,#FF8A3D);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}.rk.SS{background:linear-gradient(180deg,#FF7A5E,#E0353A 48%,#A8123A);color:#fff}
+.rk.S{background:linear-gradient(135deg,#FFE27A,#FFC93C 45%,#F08A00)}
 .rk.B{background:#D3DBEA;color:#212A34}.rk.C{background:#C98A55;color:#2B1703}
 .bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--line) 70%,transparent);overflow:hidden;flex:1}
 .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FF8A3D,#FFC93C)}
@@ -126,7 +127,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <script src="gas-client.js"></script>
 <script src="sieg-roster.js"></script>
 <script src="sieg-shift.js"></script>
-<script src="sieg-products.js"></script>
+<script src="sieg-products.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -286,7 +287,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
       var p = pw.mine.power, pct = pw.next ? Math.round((p - pw.prev) / (pw.next[1] - pw.prev) * 100) : 100;
       out.push({ card: '<div class="top"><small>こんげつの せんとうりょく</small><b>' + fmt(p) + 'pt' + (p ? ' ・ ' + pw.pos + '位' : '') + '</b></div>'
         + '<div class="row"><span class="rk ' + pw.rank + '">' + pw.rank + '</span><span class="bar"><i style="width:' + Math.max(4, pct) + '%"></i></span></div>'
-        + '<div class="row">' + (pw.next ? pw.next[0] + 'ランクまで <b>あと' + fmt(pw.next[1] - p) + 'pt</b>' : '<b>Sランク たっせい！</b>') + '<span class="r">' + pw.mine.total + '件</span></div>' });
+        + '<div class="row">' + (pw.next ? pw.next[0] + 'ランクまで <b>あと' + fmt(pw.next[1] - p) + 'pt</b>' : '<b>' + esc(pw.rank) + 'ランク たっせい！</b>') + '<span class="r">' + pw.mine.total + '件</span></div>' });
       if (!p) out.push({ html: 'こんげつの 1けんめ、まってるよ' });
       else if (pw.pos === 1) out.push({ html: 'いま <em>1位</em> だよ！ すごい！' });
       else if (pw.above) out.push({ html: 'あと <em>' + fmt(pw.above.power - p + 1) + 'pt</em> で ' + esc(pw.above.name) + 'さんを ぬけるよ' });

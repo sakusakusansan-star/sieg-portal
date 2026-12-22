@@ -211,6 +211,7 @@
   .next a { flex: 1 1 30%; text-align: center; text-decoration: none; background: var(--sg-surface); border: 1px solid var(--sg-hair); color: var(--sg-ink);
     border-radius: 14px; padding: 11px 8px; font-size: 14px; font-weight: 800; }
   .next a.hot { background: var(--sg-primary); border-color: var(--sg-primary); color: var(--sg-on-primary); }
+  .next a.fight { background: #D62B32; border-color: #D62B32; color: #fff; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .pop { display: none; } }
 </style>
 </head>
@@ -290,7 +291,7 @@
 <script src="gas-client.js"></script>
 <script src="sieg-nav.js"></script>
 <script src="sieg-roster.js"></script>
-<script src="sieg-products.js"></script>
+<script src="sieg-products.js?v=2"></script>
 <script>
 (function () {
   'use strict';
@@ -597,11 +598,12 @@
     var b = $('result'); b.className = 'banner ' + kind; b.innerHTML = html; b.hidden = false;
   }
 
-  // 送ったあとの「次はこれ」：パートナー様は日報、みんなは戦闘力・トップ
-  function showNext(name) {
+  // 送ったあとの「次はこれ」：パートナー様は日報、みんなは戦闘力・トップ。
+  // 今月の獲得なら、戦闘力を開くと、増えた分のバトルが自動で始まる（演出を切っている人には、いつもの言い方で出す）
+  function showNext(name, fight) {
     var q = '?staff=' + encodeURIComponent(name), h = '';
     if (R.isPartner(name) && R.forTool('nippou').indexOf(name) >= 0) h += '<a class="hot" href="/nippou-form/' + q + '">日報を書く</a>';
-    if (R.forTool('power').indexOf(name) >= 0) h += '<a href="power.html' + q + '">戦闘力を見る</a>';
+    if (R.forTool('power').indexOf(name) >= 0) h += fight ? '<a class="fight" href="power.html' + q + '">バトルで見る</a>' : '<a href="power.html' + q + '">戦闘力を見る</a>';
     h += '<a href="./">トップへ</a>';
     $('next').innerHTML = h; $('next').hidden = false;
   }
@@ -628,7 +630,7 @@
       $('cele-rank').hidden = false; $('cele-rank').textContent = rA + 'ランク';
       var hey = posA < posB && rA !== rB ? 'ランクアップ＆順位アップ！' : rA !== rB ? 'ランクアップ！ ' + rB + ' → ' + rA : posA < posB ? '順位アップ！ ' + posB + '位 → ' + posA + '位' : '';
       $('cele-hey').hidden = !hey; $('cele-hey').textContent = hey;
-      $('cele-msg').textContent = nx ? nx[0] + 'ランクまで あと' + fmt(nx[1] - after) + 'pt' : 'Sランク達成中！';
+      $('cele-msg').textContent = nx ? nx[0] + 'ランクまで あと' + fmt(nx[1] - after) + 'pt' : 'いちばん上の ' + rA + 'ランク達成！';
       $('cele').classList.toggle('big', !!hey && !reduced());
       $('cele').hidden = false;
       // 数字が増えていく（動きを減らす設定・戦闘力の演出オフなら、すぐ最後の数字）
@@ -697,7 +699,7 @@
       renderCounts();
       if (data.reports) renderSent(data.reports, data.discordOn);
       rememberSent(p);
-      showNext(p.name);
+      showNext(p.name, gained > 0 && p.date.slice(0, 7) === todayStr().slice(0, 7) && !reduced() && !load('siegPowerFxOff'));
       celebrate(p, gained);
       var partnerNote = R.isPartner(p.name) ? '<br>日報を開くと、この件数が獲得欄に入っています。' : '';
       if (data.discord === true) showResult('ok', 'Discord に送りました。' + partnerNote);

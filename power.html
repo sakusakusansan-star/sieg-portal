@@ -27,6 +27,7 @@
   --mute:#9AA6C4;
   --gold:#FFC93C;
   --p1:#F0453F; --p2:#3D7DF2; --p3:#DCE3F2; --p4:#35B866; --p5:#A66BFF; --p6:#FF8A3D; --p7:#29C4D8; --p8:#FF5FA2;
+  --p9:#964885; --p10:#95DFA4; --p11:#B5360E; --p12:#E61FC8;
   --mnp:#FF7A45; --kotei:#3ED39A; --tan:#5BA4FF; --card:#FFC93C; --new:#B6F06A;
   /* 「‹ ポータル」ボタン（sieg-nav.js）をこの画面の色に合わせる */
   --sg-surface:#171F36; --sg-ink:#FFFFFF; --sg-hair:#2A3556; --sg-lift:none;
@@ -653,6 +654,8 @@ details p{margin:10px 0 0;line-height:1.7}
   .bt-news span{white-space:nowrap}
 }
 
+/* hidden を付けたものは必ず消す（display を決めているクラスに負けないように） */
+[hidden]{display:none!important}
 /* 五角形（区分ごとの件数）。色は選手色、点線はチームの平均 */
 .radar{display:block;width:100%;max-width:340px;margin:0 auto;height:auto}
 .radar .g{fill:none;stroke:rgba(255,255,255,.15);stroke-width:1}
@@ -1160,7 +1163,8 @@ details p{margin:10px 0 0;line-height:1.7}
   /* ── 数字の組み立て ── */
   // 選手色と、その色の上に置く文字の色（黄色・水色・橙は明るいので暗い文字）
   var COLS = [['--p1','#fff'], ['--p2','#fff'], ['--p3','#1A1405'], ['--p4','#fff'],
-              ['--p5','#fff'], ['--p6','#1A1405'], ['--p7','#1A1405'], ['--p8','#fff']];
+              ['--p5','#fff'], ['--p6','#1A1405'], ['--p7','#1A1405'], ['--p8','#fff'],
+              ['--p9','#fff'], ['--p10','#1A1405'], ['--p11','#fff'], ['--p12','#1A1405']];
   function paint(el, p){ el.style.setProperty('--c', 'var(' + p.col + ')'); el.style.setProperty('--c-ink', p.ink); }
   var PEOPLE = R.forTool('power');
   var urlName = new URLSearchParams(location.search).get('staff') || '';
@@ -2073,7 +2077,7 @@ details p{margin:10px 0 0;line-height:1.7}
       var perDay = t.avg ? Math.ceil(t.need / t.avg) : 0, msg = '';
       if (!t.total) msg = 'まだだれも攻撃していません。最初の1件で、壁にひびが入ります。';
       else if (t.over) msg = isNowM() ? '先月をこえた分が、来月の壁をもっと高くします。' : '';
-      else if (isNowM()) msg = 'みんなで <b>1日 約' + perDay + '件</b> で突破。' + (t.pace ? (t.pace >= t.base ? 'いまのペースなら届きます。' : 'いまのペースだと <b>' + fmt(t.base - t.pace) + 'pt</b> 足りません。') : '');
+      else if (isNowM()) msg = 'みんなで <b>1日 約' + perDay + '件</b> で突破。<br>' + (t.pace ? (t.pace >= t.base ? 'いまのペースなら届きます。' : 'いまのペースだと <b>' + fmt(t.base - t.pace) + 'pt</b> 足りません。') : '');
       $('wl-msg').innerHTML = msg; $('wl-msg').hidden = !msg;
       var plan = wallPlan(t), fresh = !wall || wall.sig !== sig;
       if (fresh || !wall.W || Math.abs(wall.W - $('wl-box').clientWidth) > 1) {

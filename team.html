@@ -754,6 +754,7 @@
 <script src="gas-client.js"></script>
 <script src="sieg-nav.js"></script>
 <script src="sieg-roster.js"></script>
+<script src="sieg-shift.js"></script>
 <script src="sieg-products.js"></script>
 <script>
 (function () {
@@ -862,13 +863,12 @@
 
   // パートナー様のシフト（shift-form と同じ GAS）。シフトが無い日は休みなので、日報の「未提出」にしない
   var SHIFT_PARTNER_GAS = 'https://script.google.com/macros/s/AKfycbwx4-wjr4Qmx6zeXDXZhht-65W7veveJvaXXmC9V5MQLipOLxLoWfz-XEUBau8NZ58h/exec';
-  //   → { known: true, today: 今日シフトがあるか, upto: 今日までのシフト日数 } ／ 読めない・シフト表が別の月なら { known: false }
+  //   → { known: true, today: 今日シフトがあるか, upto: 今日までのシフト日数 } ／ 読めない・今月のシフト表が無いなら { known: false }
   function shiftOf(name) {
-    var t = todayYmd(), y = Number(t.slice(0, 4)), m = Number(t.slice(5, 7)), d = Number(t.slice(8, 10));
-    return GasClient.post(SHIFT_PARTNER_GAS, { action: 'getMyShifts', name: name }, { retry: true }).then(function (r) {
-      if (!r || !r.ok || !Array.isArray(r.data)) return { known: false };
+    var d = Number(todayYmd().slice(8, 10));
+    return SiegPartnerShift.load(name, { next: false }).then(function (r) {
+      if (!r.known) return { known: false };
       var list = r.data;
-      if (list.some(function (x) { return Number(x.year) !== y || Number(x.month) !== m; })) return { known: false };
       var today = false, upto = 0;
       list.forEach(function (x) {
         if (x.startDay <= d && d <= x.endDay) today = true;

@@ -125,6 +125,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 <script src="gas-client.js"></script>
 <script src="sieg-roster.js"></script>
+<script src="sieg-shift.js"></script>
 <script src="sieg-products.js"></script>
 <script>
 (function () {
@@ -194,14 +195,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
   /* ── データ（トップと同じ。前回の分を先に使い、届いたら入れ替える） ── */
   var CACHE = 'siegChatCache';
-  var data = (function () { try { var c = JSON.parse(lsGet(CACHE) || 'null'); return c && c.me === me && c.month === month ? c : null; } catch (e) { return null; } })();
+  var data = (function () { try { var c = JSON.parse(lsGet(CACHE) || 'null'); if (!c || c.me !== me || c.month !== month) return null; c.shift = SiegPartnerShift.fresh(c.shift); return c; } catch (e) { return null; } })();
   function load() {
     var skip = function () { return null; };
     var nx = new Date(Y, M, 1);
     return Promise.all([
       G.get(PR.API, { action: 'gainStats', from: month }).catch(skip),
       partner ? G.get(PR.API, { action: 'nippouStatus', month: month }).catch(skip) : null,
-      partner ? (R.shiftPartnerApi ? G.post(R.shiftPartnerApi, { action: 'getMyShifts', name: me }, { retry: true }).catch(skip) : null)
+      partner ? SiegPartnerShift.load(me).catch(skip)
               : G.get(STAFF_SHIFT_API, { action: 'list', name: me, year: Y, month: M }).catch(skip),
       partner ? null : G.get(STAFF_SHIFT_API, { action: 'list', name: me, year: nx.getFullYear(), month: nx.getMonth() + 1 }).catch(skip),
       G.get(NOTICE_API).catch(skip),
@@ -218,7 +219,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   function shiftInfo(d) {
     var out = { today: null, list: [], known: false };
     if (d.shift && d.shift.ok && Array.isArray(d.shift.data)) {
-      out.known = d.shift.data.every(function (x) { return Number(x.year) === Y && Number(x.month) === M; });
+      out.known = !!d.shift.known;
       d.shift.data.forEach(function (x) {
         var w = [x.place, x.torihiki].filter(Boolean);
         for (var k = x.startDay; k <= x.endDay; k++) {
@@ -297,8 +298,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     var needNippou = partner && canUse('nippou') && sh.today && !sent;
     if (partner && canUse('nippou') && sent) out.push({ html: 'にっぽう ありがと！ おつかれさま' });
     else if (needNippou) out.push({ html: H >= 17 ? 'にっぽう、まだみたい。<br>わすれないうちに かこう〜' : 'しごとが おわったら にっぽう かこうね' });
-    // 来月のシフト（社員・20日から）
-    if (!partner && D >= 20 && d.staffNext && d.staffNext.ok && !Object.keys(d.staffNext.days || {}).length) out.push({ html: 'らいげつの シフト、まだ 1にちも はいってないよ' });
+    // 来月のシフト（社員は20日から、パートナー様は来月のシフト表ができていれば）
+    if ((partner && d.shift && d.shift.nextEmpty) || (!partner && D >= 20 && d.staffNext && d.staffNext.ok && !Object.keys(d.staffNext.days || {}).length)) out.push({ html: 'らいげつの シフト、まだ 1にちも はいってないよ' });
     // 月はじめ（1〜3日）：先月の戦闘力の結果発表
     if (D <= 3 && pw && pw.inPower) {
       var pm = M === 1 ? (Y - 1) + '-12' : Y + '-' + (M - 1 < 10 ? '0' : '') + (M - 1);

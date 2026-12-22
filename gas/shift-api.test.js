@@ -44,8 +44,10 @@ function Sheet(def) {
     insertRowsAfter: (after, n) => { g.splice(after, 0, ...Array.from({ length: n }, () => new Array((g[0] || []).length).fill(''))); },
     _grid: g,
     _writes: 0,
+    _reads: 0,
     getRange(r, c, nr, nc) {
       const self = this;
+      self._reads++;
       return {
         getValue: () => cell(r, c),
         getValues: () => block(r, c, nr, nc),
@@ -80,7 +82,7 @@ function setup(defs) {
   };
   global.Utilities = { formatDate: () => '2026/10/11 9:00:00' };
   global.Logger = { log() {} };
-  const code = fs.readFileSync(path.join(__dirname, 'shift-api.gs'), 'utf8');
+  const code = fs.readFileSync(process.env.SHIFT_API_GS || path.join(__dirname, 'shift-api.gs'), 'utf8');
   // 関数宣言をグローバルに出すため、間接 eval で読み込む
   (0, eval)(code);
   return { ss, sheets };
@@ -263,6 +265,56 @@ test('checkRoster：名簿をログに出すだけ（無いときは読めませ
   checkRoster();
   global.Logger = { log() {} };
   assert.deepStrictEqual(logs, ['名簿シートが読めません（まだ無いか、権限がありません）', '名簿 2人：福山・古川（外した）']);
+});
+
+// ── タブが増えても遅くならない：関係ないタブは開かない ──
+const manyTabs = () => [
+  makeShiftSheet('シフト表 1月', '2027', '1月', 31),
+  { name: '集計', grid: [['集計', '', ''], ['', '', '']] },
+  { name: '送信ログ', grid: [['日時', '操作', '名前']] },
+  ...[7, 8, 9, 10, 11].map(m => makeShiftSheet('2026-' + String(m).padStart(2, '0') + '（保存）', '2026', m + '月', 30)),
+  { name: '11月集計', grid: [['集計', '', ''], ['', '', '']] },
+  makeShiftSheet('2026-12（保存）', '2026', '12月', 31),
+  makeShiftSheet('2026-12（保存）_2', '2026', '12月', 31),
+  { name: 'メモ', grid: [['x', 'y', 'z']] }
+];
+const opened = sheets => sheets.filter(s => s._reads).map(s => s.getName());
+test('保存した月は、いまのシフト表とその月のタブだけを開く', () => {
+  const { sheets } = setup(manyTabs());
+  assert.strictEqual(listShift('福山', 2026, 12).sheet, '2026-12（保存）');
+  assert.deepStrictEqual(opened(sheets), ['シフト表 1月', '2026-12（保存）']);
+});
+test('いまの月は、いまのシフト表だけを開く。「日付」の行は1回だけ読む', () => {
+  const { sheets } = setup(manyTabs());
+  assert.strictEqual(listShift('福山', 2027, 1).sheet, 'シフト表 1月');
+  assert.deepStrictEqual(opened(sheets), ['シフト表 1月']);
+  assert.strictEqual(sheets[0]._reads, 4, 'A1・B1／日付の行／名前の列／その人の行');
+});
+test('まだ無い月は「まだありません」。控え・集計・送信ログは開かない', () => {
+  const { sheets } = setup(manyTabs());
+  assert.ok(listShift('福山', 2027, 2).error.includes('まだありません'));
+  assert.deepStrictEqual(opened(sheets), ['シフト表 1月', 'メモ']);
+});
+test('月の一覧は、控えを開かずに名前で出す', () => {
+  const { sheets } = setup(manyTabs());
+  assert.deepStrictEqual(listMonths().months.map(m => m.year + '-' + m.month + ' ' + m.sheet), [
+    '2026-7 2026-07（保存）', '2026-8 2026-08（保存）', '2026-9 2026-09（保存）', '2026-10 2026-10（保存）', '2026-11 2026-11（保存）', '2026-12 2026-12（保存）', '2027-1 シフト表 1月']);
+  assert.deepStrictEqual(opened(sheets), ['シフト表 1月', 'メモ']);
+});
+test('名前と中身の月が違うタブには書かない', () => {
+  const { sheets } = setup([makeShiftSheet('シフト表 12月', '2027', '1月', 31), makeShiftSheet('2026-12（保存）', '2026', '11月', 30)]);
+  const res = post({ name: '福山', year: 2026, month: 12, entries: [{ start: 1, end: 1, client: 'ダル', carrier: 'docomo', place: '下通' }] });
+  assert.strictEqual(res.ok, false);
+  assert.ok(sheets.every(s => s._writes === 0));
+  assert.strictEqual(findMonthSheet(SpreadsheetApp.openById(), 2027, 1).getName(), 'シフト表 12月');
+});
+test('3つのかたまりを送っても、送信ログは1回だけ探して3行書く', () => {
+  const { ss, sheets } = setup(manyTabs());
+  const e = d => ({ start: d, end: d, client: 'ダル', carrier: 'docomo', place: '下通', hotel: '' });
+  assert.strictEqual(post({ name: '福山', year: 2026, month: 12, entries: [e(1), e(5), e(9)] }).sheet, '2026-12（保存）');
+  assert.strictEqual(ss.getSheetByName('送信ログ').getLastRow(), 4);
+  assert.strictEqual(ss.getSheetByName('送信ログ')._reads, 1);
+  assert.deepStrictEqual(Object.keys(listShift('福山', 2026, 12).days).map(Number), [1, 5, 9]);
 });
 
 console.log('\n' + passed + '件すべて成功');

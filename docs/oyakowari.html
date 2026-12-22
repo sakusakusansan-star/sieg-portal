@@ -10,28 +10,22 @@
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="icon" href="../icons/icon-192.png" type="image/png">
 <link rel="stylesheet" href="../sieg-theme.css">
-<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="view.css">
 <style>
 .sec-h { display: flex; align-items: center; gap: 8px; margin: 22px 0 10px; font-size: 15px; font-weight: 800; }
 .sec-h .n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--sg-primary); color: var(--sg-on-primary); font-size: 12px; }
 
 /* ── キャンペーン ── */
-.camp { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 15px 16px; margin-bottom: 10px; }
+.camp { padding: 15px 16px 8px; margin-bottom: 10px; }
 .camp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
 .camp-name { font-size: 17px; font-weight: 800; line-height: 1.45; }
 .camp-lead { margin-top: 4px; font-size: 14px; line-height: 1.65; }
 .camp-lead b { color: var(--sg-red); font-variant-numeric: tabular-nums; }
-.camp-state { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; font-variant-numeric: tabular-nums; }
-.camp-state.on { background: var(--sg-green-tint); color: var(--sg-green); }
-.camp-state.soon { background: var(--sg-red-tint); color: var(--sg-red); }
-.camp-state.before { background: var(--sg-blue-tint); color: var(--sg-blue); }
-.camp-state.off { background: var(--sg-sunk); color: var(--muted2); }
 .camp.ended { opacity: .6; }
 .camp dl { display: grid; grid-template-columns: 4.8em 1fr; gap: 6px 10px; margin-top: 12px; font-size: 13px; line-height: 1.6; }
 .camp dt { color: var(--muted); font-weight: 700; }
 .camp dd { margin: 0; }
-.camp .note { margin-top: 10px; font-size: 12px; line-height: 1.65; padding: 9px 11px; border-radius: 0 8px 8px 0; background: var(--sg-amber-tint); border-left: 3px solid var(--sg-amber); }
-.camp .note b { color: var(--sg-amber); }
+.camp .note { margin-top: 10px; font-size: 13px; line-height: 1.7; padding: 11px 13px; border-radius: 12px; background: var(--sg-amber-tint); }
 
 /* ── くらべる ── */
 .pick { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 14px 4px; }
@@ -82,19 +76,19 @@
 <a class="back" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>資料置き場</a>
 
 <div class="page-head">
-  <div class="eyebrow">資料置き場</div>
   <h1>親子割・学割 2026-2027</h1>
-  <div class="lede">キャンペーンの条件と、割引の組み合わせごとの料金をくらべられます。金額は税込・月額です。</div>
+  <div class="lede">条件と、割引ごとの料金くらべ。金額は税込・月額です。</div>
   <div class="updated">最終更新 2026-11-20　金額は2026年11月18日時点</div>
 </div>
 
 <!-- ═══ 1. キャンペーン ═══ -->
 <h2 class="sec-h"><span class="n">1</span>いま受付中のキャンペーン</h2>
 
-<div class="camp" data-start="2026-11-18">
+<div class="box camp" data-start="2026-11-18">
   <div class="camp-top"><span class="tag softbank">ワイモバイル</span></div>
   <div class="camp-name">ワイモバ親子割</div>
   <div class="camp-lead">5〜18歳の子と、同じ家族割引グループの家族が、<b>1年間 毎月1,100円</b>引き。</div>
+  <details class="more"><summary>くわしい条件・注意</summary>
   <dl>
     <dt>受付</dt><dd>2026年11月18日〜（終了日はまだ発表なし）</dd>
     <dt>対象者</dt><dd>申し込み時に5〜18歳の使用者。同じ家族割引グループの家族の回線も対象</dd>
@@ -103,12 +97,14 @@
     <dt>契約</dt><dd>新規・乗り換え（番号移行を含む）、機種変更を含むプラン変更</dd>
   </dl>
   <div class="note"><b>併用に注意：</b>超！おトク割（セット割なしで1年間 −1,100円）は、おうち割 光セット(A)・家族割引とは一緒に使えません。光セットや家族割がない人ほど差が大きくなります。</div>
+  </details>
 </div>
 
-<div class="camp" data-start="2026-11-19">
+<div class="box camp" data-start="2026-11-19">
   <div class="camp-top"><span class="tag au">UQ mobile</span></div>
   <div class="camp-name">UQ親子応援割</div>
   <div class="camp-lead">18歳以下の子と、同じセット割グループの家族が、<b>1年間 毎月1,100円</b>引き。</div>
+  <details class="more"><summary>くわしい条件・注意</summary>
   <dl>
     <dt>受付</dt><dd>2026年11月19日〜（終了日はまだ発表なし）</dd>
     <dt>対象者</dt><dd>申し込み時に5〜18歳の使用者。同じ自宅セット割・家族セット割グループの家族も対象</dd>
@@ -117,6 +113,7 @@
     <dt>特典</dt><dd>コミコミプランバリューなら、3年間使える300GB（My UQ mobile で受け取り。提供月の翌々月まで）</dd>
   </dl>
   <div class="note"><b>注意：</b>親子応援割の間は、トクトクプラン2の「月5GB以下で −1,100円」は重ならない（2年目からは効く）。自宅セット割と家族セット割は両方あると自宅セット割になる。家族の au PAY ゴールドカード払いでもゴールドの割引になる。</div>
+  </details>
 </div>
 
 <!-- ═══ 2. くらべる ═══ -->
@@ -281,6 +278,6 @@
   window.SiegOyako = { compare: compare, PRICE: PRICE };
 })();
 </script>
-<script src="docs.js"></script>
+<script src="view.js"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="icon" href="../icons/icon-192.png" type="image/png">
 <link rel="stylesheet" href="../sieg-theme.css">
-<link rel="stylesheet" href="docs.css">
+<link rel="stylesheet" href="view.css">
 </head>
 <body>
 <div class="wrap">
@@ -18,266 +18,82 @@
   <a class="back" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>資料置き場</a>
 
   <div class="page-head">
-    <div class="eyebrow">資料置き場</div>
     <h1>予約番号発行方法</h1>
-    <div class="lede">営業時間・電話番号・音声ガイダンスの早見表です。</div>
+    <div class="lede">番号をおすと、そのまま電話がかかります。</div>
     <div class="updated">最終更新 2026-10-18</div>
   </div>
 
-  <div class="tip warn">
-    <b>先にMNPワンストップを確認。</b>
-    転出元と乗り換え先が両方対応していて、Webから申し込む場合は<b>MNP予約番号なし</b>で乗り換えられることがあります。
-    予約番号が必要な場合だけ、下の表を使ってください。
-  </div>
+  <div class="info"><b>先にMNPワンストップを確認。</b>転出元と乗り換え先が両方対応していて、Webから申し込む場合は<b>MNP予約番号なし</b>で乗り換えられることがあります。予約番号が必要な場合だけ、下の表を使ってください。</div>
 
-  <div class="filter">
-    <input type="search" id="q" placeholder="事業者名で絞り込み（例：au、ワイモバ、イオン）" autocomplete="off">
-  </div>
+  <div class="filter"><div class="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    <input type="search" id="q" placeholder="会社名でさがす" aria-label="会社名でさがす" autocomplete="off">
+  </div></div>
 
-  <div class="carriers" id="carriers">
-
-    <!-- ── ドコモ ── -->
-    <div class="carrier" data-search="ドコモ docomo どこも">
-      <div class="c-head">
-        <span class="c-emoji">🍄</span>
-        <span class="c-name">ドコモ</span>
-        <span class="c-hours">9:00〜20:00</span>
+  <div class="carriers">
+    <div class="box carrier" id="docomo" data-search="ドコモ docomo どこも">
+      <div class="c-head"><span class="mk" style="--c:var(--sg-docomo)" aria-hidden="true">d</span><div class="c-t"><span class="c-name">ドコモ</span><span class="c-hours">9:00〜20:00</span></div></div>
+      <div class="c-act"><a class="tel" href="tel:0120800000"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 4.5-2 2.2a13 13 0 0 0 6.3 6.3l2.2-2 4.5 3v2a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg>0120-800-000</a></div>
+      <p class="c-note">契約内容によって、Web・電話・店頭のいずれかでの受付になります。暗証番号忘れ・ペア回線・ファミ割・一括請求などが絡むと、<b>電話の方が早い</b>場合があります。</p>
+    </div>
+    <div class="box carrier" id="au" data-search="au エーユー KDDI">
+      <div class="c-head"><span class="mk" style="--c:var(--sg-au)" aria-hidden="true">au</span><div class="c-t"><span class="c-name">au</span><span class="c-hours">9:00〜20:00</span></div></div>
+      <div class="c-act"><a class="tel" href="tel:007775470"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 4.5-2 2.2a13 13 0 0 0 6.3 6.3l2.2-2 4.5 3v2a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg>0077-75470</a></div>
+      <p class="c-note">MNP予約番号は、手続き希望の電話番号宛に<b>157からSMS</b>で通知されます。セット割などによってはWebから発行できない場合があります。</p>
+    </div>
+    <div class="box carrier" id="uq" data-search="UQ ユーキュー uqmobile ユーキューモバイル">
+      <div class="c-head"><span class="mk" style="--c:var(--sg-au)" aria-hidden="true">UQ</span><div class="c-t"><span class="c-name">UQ</span><span class="c-hours">9:00〜20:00</span></div></div>
+      <div class="c-act"><a class="tel" href="tel:0120001659"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 4.5-2 2.2a13 13 0 0 0 6.3 6.3l2.2-2 4.5 3v2a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg>0120-001-659</a></div>
+      <p class="c-note">基本は<b>My UQ mobile（Web）</b>からの発行がおすすめ。Webで進まないときだけ電話へ。</p>
+    </div>
+    <div class="box carrier" id="softbank" data-search="SB ソフトバンク softbank そふとばんく">
+      <div class="c-head"><span class="mk" style="--c:var(--sg-softbank)" aria-hidden="true">SB</span><div class="c-t"><span class="c-name">ソフトバンク</span><span class="c-hours">9:00〜20:00</span></div></div>
+      <div class="c-act"><a class="tel" href="tel:08001005533"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 4.5-2 2.2a13 13 0 0 0 6.3 6.3l2.2-2 4.5 3v2a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg>0800-100-5533</a>
+        <div class="dial"><b>1</b>をおす</div>
       </div>
-      <div class="c-act">
-        <a class="tel" href="tel:0120800000">0120-800-000</a>
-        <div class="dial">
-          <span class="dial-label">ガイダンス</span>
-          <span class="dial-seq">音声ガイダンスに従う</span>
-        </div>
+      <p class="c-note"><b>すぐ出る神。</b></p>
+    </div>
+    <div class="box carrier" id="ymobile" data-search="YM ワイモバイル Y!mobile ymobile ワイモバ">
+      <div class="c-head"><span class="mk" style="--c:var(--sg-softbank)" aria-hidden="true">YM</span><div class="c-t"><span class="c-name">ワイモバイル</span><span class="c-hours">9:00〜20:00</span></div></div>
+      <div class="c-act"><a class="tel" href="tel:08002228449"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 4.5-2 2.2a13 13 0 0 0 6.3 6.3l2.2-2 4.5 3v2a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg>0800-222-8449</a>
+        <div class="dial"><b>1</b>をおす</div>
       </div>
-      <div class="tip warn">
-        契約内容によって、Web・電話・店頭のいずれかでの受付になります。
-        暗証番号忘れ・ペア回線・ファミ割・一括請求などが絡むと、電話の方が早い場合があります。
-      </div>
+      <p class="c-note"><b>すぐ出る神。</b>MNP予約番号はSMSで通知されます。</p>
+    </div>
+    <div class="box carrier" id="ocn" data-search="OCN オーシーエヌ ocnモバイル">
+      <div class="c-head"><span class="mk" aria-hidden="true">OCN</span><div class="c-t"><span class="c-name">OCN モバイル ONE</span><span class="c-hours">10:00〜19:00</span></div></div>
+      <div class="c-act"><a class="tel" href="tel:0120506305"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 4.5-2 2.2a13 13 0 0 0 6.3 6.3l2.2-2 4.5 3v2a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg>0120-506-305</a></div>
+    </div>
+    <div class="box carrier" id="jcom" data-search="JCOM J:COM ジェイコム jcomモバイル">
+      <div class="c-head"><span class="mk" aria-hidden="true">J</span><div class="c-t"><span class="c-name">J:COM MOBILE</span><span class="c-hours">9:00〜18:00</span></div></div>
+      <div class="c-act"><a class="tel" href="tel:0120919988"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 4.5-2 2.2a13 13 0 0 0 6.3 6.3l2.2-2 4.5 3v2a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg>0120-919-988</a></div>
+    </div>
+    <div class="box carrier" id="biglobe" data-search="BIGLOBE ビッグローブ biglobeモバイル">
+      <div class="c-head"><span class="mk" aria-hidden="true">B</span><div class="c-t"><span class="c-name">BIGLOBEモバイル</span><span class="c-hours">基本はWeb発行</span></div></div>
+      <div class="c-act"><a class="tel" href="tel:0120983028"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 4.5-2 2.2a13 13 0 0 0 6.3 6.3l2.2-2 4.5 3v2a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg>0120-983-028</a></div>
+      <div class="c-act"><a class="tel sub" href="tel:0364795608">補助 03-6479-5608</a></div>
+      <p class="c-note">MNP予約番号は、基本は<b>モバイル契約情報（Web）</b>から発行します。発行後、登録メールアドレス宛に通知されます。</p>
+    </div>
+    <div class="box carrier" id="aeon" data-search="イオン いおん aeon イオンモバイル">
+      <div class="c-head"><span class="mk" aria-hidden="true">イ</span><div class="c-t"><span class="c-name">イオンモバイル</span><span class="c-hours">10:30〜19:30</span></div></div>
+      <div class="c-act"><a class="tel" href="tel:0120025260"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5l3 4.5-2 2.2a13 13 0 0 0 6.3 6.3l2.2-2 4.5 3v2a2 2 0 0 1-2.2 2A17 17 0 0 1 3.5 5.7a2 2 0 0 1 2-2.2z"/></svg>0120-025-260</a></div>
+      <p class="c-note"><b>店舗でも受付可。</b>行けるなら店舗の方が早いかも。ただし即日は出ない場合があります。</p>
     </div>
 
-    <!-- ── au ── -->
-    <div class="carrier" data-search="au エーユー KDDI">
-      <div class="c-head">
-        <span class="c-emoji">🍊</span>
-        <span class="c-name">au</span>
-        <span class="c-hours">9:00〜20:00</span>
-      </div>
-      <div class="c-act">
-        <a class="tel" href="tel:007775470">0077-75470</a>
-        <div class="dial">
-          <span class="dial-label">ガイダンス</span>
-          <span class="dial-seq">音声ガイダンスに従う</span>
-        </div>
-      </div>
-      <div class="tip warn">
-        MNP予約番号は、手続き希望の電話番号宛に <b>157からSMS</b> で通知されます。
-        セット割などによってはWebから発行できない場合があります。
-      </div>
-    </div>
-
-    <!-- ── UQ ── -->
-    <div class="carrier" data-search="UQ ユーキュー uqmobile ユーキューモバイル">
-      <div class="c-head">
-        <span class="c-emoji">👸</span>
-        <span class="c-name">UQ</span>
-        <span class="c-hours">9:00〜20:00</span>
-      </div>
-      <div class="c-act">
-        <a class="tel" href="tel:0120001659">0120-001-659</a>
-        <div class="dial">
-          <span class="dial-label">ガイダンス</span>
-          <span class="dial-seq">音声ガイダンスに従う</span>
-        </div>
-      </div>
-      <div class="tip warn">
-        基本は <b>My UQ mobile（Web）</b> からの発行がおすすめ。
-        Webで進まないときだけ電話へ。
-      </div>
-    </div>
-
-    <!-- ── ソフトバンク ── -->
-    <div class="carrier" data-search="SB ソフトバンク softbank そふとばんく">
-      <div class="c-head">
-        <span class="c-emoji">🐶</span>
-        <span class="c-name">SB</span>
-        <span class="c-hours">9:00〜20:00</span>
-      </div>
-      <div class="c-act">
-        <a class="tel" href="tel:08001005533">0800-100-5533</a>
-        <div class="dial">
-          <span class="dial-label">ガイダンス</span>
-          <span class="dial-seq">1</span>
-        </div>
-      </div>
-      <div class="tip good">🩷 すぐ出る神</div>
-    </div>
-
-    <!-- ── ワイモバイル ── -->
-    <div class="carrier" data-search="YM ワイモバイル Y!mobile ymobile ワイモバ">
-      <div class="c-head">
-        <span class="c-emoji">🐱</span>
-        <span class="c-name">YM</span>
-        <span class="c-hours">9:00〜20:00</span>
-      </div>
-      <div class="c-act">
-        <a class="tel" href="tel:08002228449">0800-222-8449</a>
-        <div class="dial">
-          <span class="dial-label">ガイダンス</span>
-          <span class="dial-seq">1</span>
-        </div>
-      </div>
-      <div class="tip good">
-        🩷 すぐ出る神。MNP予約番号はSMSで通知されます。
-      </div>
-    </div>
-
-    <!-- ── 楽天モバイル ── -->
-    <div class="carrier" data-search="楽天 らくてん rakuten 楽天モバイル">
-      <div class="c-head">
-        <span class="c-emoji">🐼</span>
-        <span class="c-name">楽天モバイル</span>
-        <span class="c-hours">マイページから発行</span>
-      </div>
-      <div class="c-act">
-        <div class="dial none">
-          <span class="dial-label">ガイダンス</span>
-          <span class="dial-seq">電話では出せない</span>
-        </div>
-      </div>
-      <div class="tip warn">
-        <b>電話では発行できません。</b>
-        マイページにログインして発行してください。
-        ログインできるかを先に確認しておくのが安全です。
-      </div>
-    </div>
-
-    <!-- ── OCN モバイル ONE ── -->
-    <div class="carrier" data-search="OCN オーシーエヌ ocnモバイル">
-      <div class="c-head">
-        <span class="c-emoji">■</span>
-        <span class="c-name">OCN モバイル ONE</span>
-        <span class="c-hours">10:00〜19:00</span>
-      </div>
-      <div class="c-act">
-        <a class="tel" href="tel:0120506305">0120-506-305</a>
-        <div class="dial">
-          <span class="dial-label">ガイダンス</span>
-          <span class="dial-seq">音声ガイダンスに従う</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── J:COM MOBILE ── -->
-    <div class="carrier" data-search="JCOM J:COM ジェイコム jcomモバイル">
-      <div class="c-head">
-        <span class="c-emoji">■</span>
-        <span class="c-name">J:COM MOBILE</span>
-        <span class="c-hours">9:00〜18:00</span>
-      </div>
-      <div class="c-act">
-        <a class="tel" href="tel:0120919988">0120-919-988</a>
-        <div class="dial">
-          <span class="dial-label">ガイダンス</span>
-          <span class="dial-seq">音声ガイダンスに従う</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── BIGLOBEモバイル ── -->
-    <div class="carrier" data-search="BIGLOBE ビッグローブ biglobeモバイル">
-      <div class="c-head">
-        <span class="c-emoji">■</span>
-        <span class="c-name">BIGLOBEモバイル</span>
-        <span class="c-hours">基本はWeb発行</span>
-      </div>
-      <div class="c-act">
-        <a class="tel" href="tel:0120983028">0120-983-028</a>
-        <div class="dial">
-          <span class="dial-label">補助</span>
-          <span class="dial-seq">03-6479-5608</span>
-        </div>
-      </div>
-      <div class="tip warn">
-        MNP予約番号は、基本は<b>モバイル契約情報（Web）</b>から発行します。
-        発行後、登録メールアドレス宛に通知されます。
-      </div>
-    </div>
-
-    <!-- ── イオンモバイル ── -->
-    <div class="carrier" data-search="イオン いおん aeon イオンモバイル">
-      <div class="c-head">
-        <span class="c-emoji">■</span>
-        <span class="c-name">イオンモバイル</span>
-        <span class="c-hours">10:30〜19:30</span>
-      </div>
-      <div class="c-act">
-        <a class="tel" href="tel:0120025260">0120-025-260</a>
-        <div class="dial">
-          <span class="dial-label">ガイダンス</span>
-          <span class="dial-seq">音声ガイダンスに従う</span>
-        </div>
-      </div>
-      <div class="tip warn">
-        <b>店舗でも受付可。</b>行けるなら店舗の方が早いかも。
-        ただし即日は出ない場合があります。
-      </div>
-    </div>
-
-  </div>
-
-  <div class="no-hit" id="no-hit">該当する事業者がありません</div>
-
-  <!-- ═══ WEBでしか出せない ═══ -->
-  <div id="web-only-block">
-    <div class="section-head">⚠️ WEBでしか出せない</div>
-    <div class="web-only">
-      <div class="chips">
-        <span class="chip">ahamo</span>
-        <span class="chip">povo</span>
-        <span class="chip">LINEMO</span>
-        <span class="chip">IIJmio</span>
-        <span class="chip">mineo</span>
-        <span class="chip">日本通信</span>
-      </div>
-      <div class="msg">
-        電話では発行できません。必ずご本人にマイページから操作してもらってください。
-        店頭に案内しても対応できないので注意。
-      </div>
+    <div class="box web" id="web" data-search="ahamo povo linemo iijmio mineo 日本通信 アハモ ポヴォ ラインモ 楽天 らくてん rakuten 楽天モバイル">
+      <h2 class="h2" style="margin-top:0">Webでしか出せない</h2>
+      <div class="chips"><span>楽天モバイル</span><span>ahamo</span><span>povo</span><span>LINEMO</span><span>IIJmio</span><span>mineo</span><span>日本通信</span></div>
+      <p><b>電話では発行できません。</b>必ずご本人にマイページから操作してもらってください。店頭に案内しても対応できないので注意。</p>
+      <p>楽天モバイルは、マイページにログインできるかを先に確認しておくのが安全です。</p>
     </div>
   </div>
 
-  <div class="foot">
-    電話番号・営業時間・ガイダンスは変わることがあります。
-    <b>実際にかけて違っていたら必ず共有してください。すぐ直します。</b>
-  </div>
+  <p class="no-hit" id="no-hit" hidden>該当する会社がありません</p>
+
+  <div class="foot">「をおす」の表示がない会社は、音声ガイダンスに従ってください。<br>電話番号・営業時間・ガイダンスは変わることがあります。<b>実際にかけて違っていたら必ず共有してください。すぐ直します。</b></div>
 
 </div>
 
-<script>
-  // ═══ 事業者の絞り込み ═══
-  (function() {
-    var input = document.getElementById('q');
-    var cards = Array.prototype.slice.call(document.querySelectorAll('.carrier'));
-    var noHit = document.getElementById('no-hit');
-    var webOnly = document.getElementById('web-only-block');
-    var webNames = 'ahamo povo linemo iijmio mineo 日本通信 アハモ ポヴォ ラインモ';
-
-    input.addEventListener('input', function() {
-      var q = input.value.trim().toLowerCase();
-      var hit = 0;
-      cards.forEach(function(el) {
-        var hay = (el.getAttribute('data-search') + ' ' + el.textContent).toLowerCase();
-        var show = !q || hay.indexOf(q) >= 0;
-        el.hidden = !show;
-        if (show) hit++;
-      });
-      var webHit = !q || webNames.indexOf(q) >= 0;
-      webOnly.hidden = !webHit;
-      noHit.style.display = (hit || webHit) ? 'none' : 'block';
-    });
-  })();
-</script>
-<script src="docs.js"></script>
+<script src="view.js"></script>
 </body>
 </html>

@@ -36,7 +36,7 @@ var ROSTER_BOOK_ID = '1ffkmHDt_sz1ZQ3ZB_fXIaJeFhuW0wSI7bqwMpC9Z33g';   // 日報
 var LABEL_KEYS = ['client', 'carrier', 'place', 'hotel'];
 
 // コードの版。?action=ping で表示されるので、再デプロイが反映されたかの確認に使う。
-var CODE_VERSION = '2026-11-17';
+var CODE_VERSION = '2026-12-22';
 
 // ═══ 入口 ═══
 
@@ -202,9 +202,14 @@ function runsOf(cols) {
 function listMonths() {
   var byYm = {};
   book().getSheets().forEach(function(sheet) {
-    var ym = sheetYearMonth(sheet);
-    if (!ym) return;
-    if (!findDayHeader(sheet)) return;   // 集計レポートなどはここで外れる
+    if (neverShift(sheet)) return;
+    // 「2026-11（保存）」は名前で年月が分かるので、開かない（タブが増えても遅くならない）
+    var ym = archiveYearMonth(sheet);
+    if (!ym) {
+      ym = sheetYearMonth(sheet);
+      if (!ym) return;
+      if (!findDayHeader(sheet)) return;   // 集計レポートなどはここで外れる
+    }
     var key = ym.year * 100 + ym.month;
     // 同じ月に「（保存）」の控えと本番があれば本番を出す（書き込み先と揃える）
     if (byYm[key] && byYm[key].archive && !isArchive(sheet)) byYm[key] = null;
@@ -221,6 +226,17 @@ function listMonths() {
 /** 「2026-07（保存）」のような控えのシートか */
 function isArchive(sheet) {
   return sheet.getName().indexOf('保存') !== -1;
+}
+
+/** 月の切り替えで作る控え「2026-11（保存）」「2026-11（保存）_2」の年月。ほかの名前なら null */
+function archiveYearMonth(sheet) {
+  var hit = norm(sheet.getName()).match(/^(20\d{2})-(\d{1,2})[（(]保存[）)]/);
+  return hit && Number(hit[2]) >= 1 && Number(hit[2]) <= 12 ? { year: Number(hit[1]), month: Number(hit[2]) } : null;
+}
+
+/** 名前だけで、シフト表ではないと分かるシートか（集計・送信ログ。開かずに飛ばす） */
+function neverShift(sheet) {
+  return /集計|ログ/.test(sheet.getName());
 }
 
 /** 月しか分からないときの年。今日に一番近い年（12月に見る「1月」は翌年）*/
@@ -308,23 +324,45 @@ function findMonthSheet(ss, year, month) {
   // 年月の読み取りは月一覧（listMonths）と同じ sheetYearMonth を使う。
   // 以前は名前の部分一致で探していたため、「1月」が「11月」に当たったり、
   // 「（保存）」の控えのシートに書き込んだりするおそれがあった。
-  var archived = null;
-  var sheets = ss.getSheets();
-  for (var i = 0; i < sheets.length; i++) {
-    var sh = sheets[i];
+  //
+  // シートを1枚ずつ開いて A1・B1 を読むと、「（保存）」のタブが増えるほど遅くなる（7か月分で8秒）。
+  // 名前は「どれから開くか」を決めるのに使い、決めるのは必ず中身（A1・B1 と「日付」の行）で行う。
+  year = Number(year); month = Number(month);
+  var isIt = function(sh) {
     var ym = sheetYearMonth(sh);
-    if (!ym || ym.year !== Number(year) || ym.month !== Number(month)) continue;
-    // 「日付」の行を持つものだけがシフト表。集計レポートはここで外れる。
-    if (!findDayHeader(sh)) continue;
+    return !!ym && ym.year === year && ym.month === month && !!findDayHeader(sh);
+  };
+  var first = [], saved = [], rest = [];
+  ss.getSheets().forEach(function(sh) {
+    if (neverShift(sh)) return;
+    var ym = archiveYearMonth(sh);
+    if (ym) { if (ym.year === year && ym.month === month) saved.push(sh); return; }   // ほかの月の控えは開かない
+    var name = norm(sh.getName());
+    (!isArchive(sh) && (name.indexOf('シフト') === 0 || /\d月/.test(name)) ? first : rest).push(sh);
+  });
+  var i;
+  // ① いまのシフト表（「シフト表 1月」など） → ② その月の「2026-12（保存）」 → ③ 残りのシート
+  for (i = 0; i < first.length; i++) if (isIt(first[i])) return first[i];
+  for (i = 0; i < saved.length; i++) if (isIt(saved[i])) return saved[i];
+  var archived = null;
+  for (i = 0; i < rest.length; i++) {
+    if (!isIt(rest[i])) continue;
     // 本番のシートを優先し、控えしか無いときだけ控えを使う（shift-form のGASと同じ決め方）
-    if (isArchive(sh)) { archived = archived || sh; continue; }
-    return sh;
+    if (isArchive(rest[i])) { archived = archived || rest[i]; continue; }
+    return rest[i];
   }
   return archived;
 }
 
-/** 「日付」の行を探し、日にち → 列番号 の対応表を作る */
+/** 「日付」の行を探し、日にち → 列番号 の対応表を作る。同じ実行の中では、シートごとに1回だけ読む */
+var dayHeaders = [];
 function findDayHeader(sheet) {
+  for (var i = 0; i < dayHeaders.length; i++) if (dayHeaders[i].sheet === sheet) return dayHeaders[i].header;
+  var header = readDayHeader(sheet);
+  dayHeaders.push({ sheet: sheet, header: header });
+  return header;
+}
+function readDayHeader(sheet) {
   var lastRow = Math.min(15, sheet.getLastRow());
   var lastCol = sheet.getLastColumn();
   if (lastRow < 1 || lastCol < 2) return null;
@@ -460,7 +498,11 @@ function appendLog(ss, r) {
   ]);
 }
 
+var logSheet = null;   // 同じ実行の中では、1回だけ探す
 function findLogSheet(ss) {
+  return logSheet || (logSheet = searchLogSheet(ss));
+}
+function searchLogSheet(ss) {
   if (LOG_SHEET_NAME) {
     var named = ss.getSheetByName(LOG_SHEET_NAME);
     if (named) return named;
@@ -468,6 +510,7 @@ function findLogSheet(ss) {
   var sheets = ss.getSheets();
   for (var i = 0; i < sheets.length; i++) {
     var sh = sheets[i];
+    if (isArchive(sh) || /集計|^シフト表/.test(sh.getName())) continue;   // シフト表・控え・集計は開かない
     if (sh.getLastRow() < 1 || sh.getLastColumn() < 3) continue;
     var head = sh.getRange(1, 1, 1, 3).getValues()[0];
     if (norm(head[0]) === '日時' && norm(head[1]) === '操作' && norm(head[2]) === '名前') return sh;

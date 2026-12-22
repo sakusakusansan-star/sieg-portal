@@ -100,7 +100,7 @@ h1 { font-size: 24px; font-weight: 800; line-height: 1.35; }
 .tel svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .tel:active { opacity: .85; }
 .tel.sub { background: var(--panel2); color: var(--text); border: 1px solid var(--line); font-size: 15px; }
-.dial { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 78px; border-radius: 12px; background: var(--sg-green-tint); color: var(--sg-green); font-size: 11px; font-weight: 700; line-height: 1.25; }
+.dial { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 78px; padding: 0 9px; border-radius: 12px; background: var(--sg-green-tint); color: var(--sg-green); font-size: 11px; font-weight: 700; line-height: 1.25; }
 .dial b { font-size: 21px; font-weight: 800; line-height: 1.1; }
 .c-note { margin-top: 10px; font-size: 13px; line-height: 1.65; color: var(--sg-ink2); }
 .c-note b { color: var(--text); font-weight: 800; }
@@ -132,6 +132,8 @@ h1 { font-size: 24px; font-weight: 800; line-height: 1.35; }
 .fee td small.n { color: var(--muted); font-weight: 600; }
 .fee td.none { font-weight: 600; color: var(--muted); }
 .fee td.span { background: var(--panel2); }
+.fee.nw tbody th { white-space: nowrap; }   /* 「2ギガ（2年）」を割らない */
+.fee td.old { font-weight: 600; color: var(--sg-ink2); }   /* 古い契約のまま の人だけの金額 */
 .kv { font-size: 14px; line-height: 1.65; }
 .kv small { display: block; font-size: 12.5px; color: var(--muted); }
 .kv b { font-weight: 800; }
@@ -142,10 +144,24 @@ h1 { font-size: 24px; font-weight: 800; line-height: 1.35; }
 .calc input:focus { outline: 2px solid var(--sg-blue); outline-offset: -1px; }
 .calc .out { margin-left: auto; font-size: 19px; font-weight: 800; color: var(--text); white-space: nowrap; }
 .calc .out.zero { font-size: 13px; font-weight: 600; color: var(--muted); }
-.units { display: flex; gap: 6px; margin-top: 10px; }
-.units button { flex: 1; min-height: 50px; line-height: 1.4; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
+.units { display: grid; gap: 6px; }   /* いつ申し込んだか（1行に1つ。おすと下の計算に月々の額が入る） */
+.units button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); text-align: left; cursor: pointer; }
+.units b { display: block; font-size: 13.5px; font-weight: 700; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.units small { display: block; font-size: 12px; line-height: 1.45; color: var(--muted); }
+.units small span { display: inline-block; margin-right: 9px; }
+.units em { flex: none; font-size: 15px; font-style: normal; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.units em i { margin-right: 3px; font-size: 12px; font-style: normal; font-weight: 600; color: var(--muted); }
 .units button[aria-pressed="true"] { border-color: var(--sg-primary); box-shadow: inset 0 0 0 1px var(--sg-primary); }
 .units + .calc { margin-top: 6px; }
+.limited { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: var(--sg-green-tint); font-size: 13px; line-height: 1.7; }   /* 期限つきの案内 */
+.limited b { font-weight: 800; }
+.limited-h b { word-break: keep-all; }
+.limited p + p { margin-top: 5px; }
+.limited-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; line-height: 1.5; }
+.limited .pill { background: var(--panel); color: var(--sg-green); }
+.limited .pill:empty { display: none; }
+.note { margin-top: 9px; font-size: 13px; line-height: 1.65; color: var(--sg-ink2); text-wrap: pretty; }   /* 表のすぐ下の読み方 */
+.note b { font-weight: 800; color: var(--text); }
 .memo { margin-top: 20px; padding: 12px 14px 12px 30px; border-radius: 12px; background: var(--sg-amber-tint); font-size: 13px; line-height: 1.7; }
 .memo li + li { margin-top: 5px; }
 .memo b { font-weight: 800; }

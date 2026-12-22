@@ -2,7 +2,7 @@
    ・最終更新から日がたった資料に「確認が必要かも」を出す（.updated の「最終更新 yyyy-mm-dd」を読む）
    ・料金改定のカード：改定日までの残り日数、1つだけ開く、始まったものは「もう始まっている」へ
    ・予約番号：いま受付時間内か（.c-hours の「9:00〜20:00」を読む）、会社の絞り込み
-   ・光の解約金：会社の切り替え、工事費の残りの計算
+   ・光の解約金：会社の切り替え、工事費の残りの計算、期限つきの案内（data-until の日をすぎたら出さない）
    ・資料一覧：各資料の最終更新、近い料金改定、会社からさがす（資料のページを読んで出す。ページが正本） */
 (function (global) {
   'use strict';
@@ -198,6 +198,15 @@
     });
   }
 
+  // 期限つきの案内：残り日数を出し、その日をすぎたら出さない
+  function initUntil(doc, today) {
+    Array.prototype.forEach.call(doc.querySelectorAll('[data-until]'), function (el) {
+      var left = daysBetween(today, el.getAttribute('data-until')), pill = el.querySelector('.left');
+      el.hidden = left < 0;
+      if (pill) pill.textContent = left === 0 ? 'きょうまで' : 'あと' + left + '日';
+    });
+  }
+
   // 工事費の残り（月々の分割額 × 残り回数）
   function initCalc(doc) {
     Array.prototype.forEach.call(doc.querySelectorAll('.calc'), function (box) {
@@ -318,6 +327,7 @@
       initFilter(doc);
       initTabs(doc);
       initCalc(doc);
+      initUntil(doc, today);
       initIndex(doc, today);
     };
     if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', run); else run();

@@ -67,6 +67,7 @@
 
   global.SiegPartnerShift = {
     load: load,
+    month: monthOf,   // (名前, 年, 月) → その月の予定
     fresh: function (s) { return s && s.v === V ? s : null; }   // 端末に残した分が今の形のときだけ使う
   };
 })(window);

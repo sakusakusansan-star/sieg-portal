@@ -717,7 +717,59 @@ function loadHome(){
     }
     return d;
   });
+  loadCommute(me, my);
   paintHome();
+}
+/* ═══ 稼働費の入れ忘れ（ホームの「稼働費」の行に「まだ○日」） ═══
+   シフトがあったのに、稼働費をまだ入れていない日を数える（きのうまで。ホテル泊の日は数えない＝稼働費の画面と同じ決まり）。
+   月はじめ（1〜5日）は、先月の分が残っていないかも見る。前回の一覧は稼働費の画面と同じものを使うので、入れて戻ればすぐ減る */
+var CM = { me:'', days:null, prev:null };
+function commuteDays(entries){ var f = {}; (entries || []).forEach(function(e){ f[Number(String(e.date).slice(8))] = true; }); return f; }
+/* その月のシフトの日（取引先のある日・ホテル泊でない日）の並び */
+function partnerDays(list, y, m){
+  var out = [];
+  (list || []).forEach(function(x){
+    if (Number(x.year) !== y || Number(x.month) !== m || x.hotel) return;
+    for (var d = Number(x.startDay); d <= Number(x.endDay); d++) out.push(d);
+  });
+  return out;
+}
+function staffDays(days){ return Object.keys(days || {}).map(Number).filter(function(d){ return days[d] && days[d].client && !days[d].hotel; }); }
+function loadCommute(me, my){
+  CM = { me:me, days:null, prev:null };
+  var t = findTool('commute'), G = window.GasClient;
+  if (!me || !G || !R.commutePartnerApi || !t || t.for.indexOf(me) < 0) return;
+  var now = new Date(), month = ymOf(now), key = 'sgc:pcommute:month:' + me, skip = function(){ return null; };
+  var list = function(ym){ return G.post(R.commutePartnerApi, { action:'listMonth', name:me, ym:ym }, { retry:true }).then(function(r){ return r && r.ok && r.data ? r.data : null; }).catch(skip); };
+  try {
+    var c = JSON.parse(lsGet(key) || 'null');
+    if (c && c.v && c.v.ym === month && c.v.data && Date.now() - c.t < 7 * 864e5) CM.days = commuteDays(c.v.data.entries);
+  } catch(e) {}
+  list(month).then(function(d){
+    if (!d || my !== homeGen) return;
+    CM.days = commuteDays(d.entries);
+    lsSet(key, JSON.stringify({ t:Date.now(), v:{ ym:month, data:d } }));
+    paintTools();
+  });
+  if (now.getDate() > 5) return;
+  var pv = new Date(now.getFullYear(), now.getMonth() - 1, 1), py = pv.getFullYear(), pm = pv.getMonth() + 1;
+  var shift = isPartner(me)
+    ? (window.SiegPartnerShift && SiegPartnerShift.month ? SiegPartnerShift.month(me, py, pm).then(function(l){ return partnerDays(l, py, pm); }) : Promise.resolve([]))
+    : G.get(STAFF_SHIFT_API, { action:'list', name:me, year:py, month:pm }).then(function(r){ return r && r.ok ? staffDays(r.days) : []; });
+  Promise.all([shift.catch(function(){ return []; }), list(ymOf(pv))]).then(function(r){
+    if (!r[1] || my !== homeGen) return;
+    var f = commuteDays(r[1].entries), n = r[0].filter(function(d){ return !f[d]; }).length;
+    CM.prev = n ? { ym:ymOf(pv), month:pm, n:n } : null;
+    paintTools();
+  });
+}
+/* 今月のまだの日数（分からないときは null） */
+function commuteMiss(){
+  if (CM.me !== getStaff() || !CM.days || HOME.me !== CM.me) return null;
+  var now = new Date(), d = now.getDate(), days = null;
+  if (HOME.shift && HOME.shift.ok) days = partnerDays(HOME.shift.data, now.getFullYear(), now.getMonth() + 1);
+  else if (HOME.staffShift && HOME.staffShift.ok) days = staffDays(HOME.staffShift.days);
+  return days && days.filter(function(x){ return x < d && !CM.days[x]; }).length;
 }
 /* シフトが読めなかったとき、シフトだけ読み直す（今日の現場の「もう一度読み込む」）。
    読めたら、ほかの数字といっしょに端末に残す。そのあいだに名前を変えた・全部読み直したときは捨てる */
@@ -968,6 +1020,8 @@ function rowState(id){
     if (!s2.known) return '';
     return '<span class="r">予定なし</span>';
   }
+  if (id === 'commute' && CM.me === me && CM.prev) return '<span class="r alert">' + CM.prev.month + '月がまだ<span class="n">' + CM.prev.n + '</span>日</span>';
+  if (id === 'commute' && commuteMiss()) return '<span class="r alert">' + (monthEnd ? '月末 ' : '') + 'まだ<span class="n">' + commuteMiss() + '</span>日</span>';
   if (id === 'commute') return monthEnd ? '<span class="r alert">月末 ' + (left ? 'あと<span class="n">' + left + '</span>日' : 'きょうまで') + '</span>' : '';
   if (id === 'keihi') return monthEnd ? '<span class="r alert">月末に確認</span>' : '';
   return '';
@@ -996,7 +1050,8 @@ function openTool(t){
   if (!me) return pickPerson(function(){ openTool(t); });
   if (!usable(t, me)) return;
   var url = (isPartner(me) && t.partnerUrl) || t.url;
-  location.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'staff=' + encodeURIComponent(me) + '&v=' + Date.now();
+  // 先月の稼働費がまだなら、先月で開く
+  location.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'staff=' + encodeURIComponent(me) + (t.id === 'commute' && CM.me === me && CM.prev ? '&ym=' + CM.prev.ym : '') + '&v=' + Date.now();
 }
 
 /* 名前の一覧（Sieg社員／パートナー様）。選ぶとこの端末に保存し、then があれば続けて呼ぶ */

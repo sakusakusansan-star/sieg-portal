@@ -1438,7 +1438,7 @@ details.tgroup[open] > summary{margin-bottom:6px}
     el.appendChild(wrap);
     return el;
   }
-  function countUp(el){
+  function rsCountUp(el){   // 結果発表の数字（ファイターの countUp と名前を分ける。同じ名前だと、あとの方が両方に使われて数字が0のままになる）
     var to = Number(el.getAttribute('data-to')) || 0;
     if (MQ.matches || !to) { el.textContent = fmt(to); return; }
     var t0 = null, dur = 1100, delay = 800;
@@ -1475,7 +1475,7 @@ details.tgroup[open] > summary{margin-bottom:6px}
     $('rs-back').disabled = rsIdx === 0; $('rs-back').style.visibility = rsIdx === 0 ? 'hidden' : '';
     $('rs-go-t').textContent = rsIdx === rsSlides.length - 1 ? 'とじる' : 'つぎへ ▶';
     if (rsSlides[rsIdx]._confetti) { var cvs = rsSlides[rsIdx]._confetti; setTimeout(function(){ confetti(cvs); }, MQ.matches ? 0 : 1200); }
-    rsSlides[rsIdx].querySelectorAll('.cnt[data-to]').forEach(countUp);
+    rsSlides[rsIdx].querySelectorAll('.cnt[data-to]').forEach(rsCountUp);
   }
   var rsLastFocus = null;
   function openResult(m){

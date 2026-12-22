@@ -131,7 +131,7 @@
       return Promise.all([
         h ? h.stats : G.get(PR.API, { action: 'gainStats', from: month }).catch(function () { return null; }),
         h ? h.nip : partner ? G.get(PR.API, { action: 'nippouStatus', month: month }).catch(function () { return null; }) : null,
-        h ? h.shift : partner && R.shiftPartnerApi ? G.post(R.shiftPartnerApi, { action: 'getMyShifts', name: me }, { retry: true }).catch(function () { return null; }) : null,
+        h ? h.shift : partner && window.SiegPartnerShift ? SiegPartnerShift.load(me).catch(function () { return null; }) : null,
         // 日報へのAIのひとこと（日報の GAS が、きょう・きのうの日報を読んで作る）
         partner ? G.get(PR.API, { action: 'cheer', name: me }).catch(function () { return null; }) : null
       ]).then(function (r) {
@@ -156,7 +156,7 @@
       var d = Number(today.slice(8, 10)), onShift = null;
       if (shift && shift.ok && Array.isArray(shift.data)) {
         var mine = shift.data.filter(function (x) { return Number(x.year) === Number(today.slice(0, 4)) && Number(x.month) === Number(today.slice(5, 7)); });
-        if (mine.length === shift.data.length) onShift = mine.some(function (x) { return x.startDay <= d && d <= x.endDay; });
+        if (shift.known) onShift = mine.some(function (x) { return x.startDay <= d && d <= x.endDay; });
       }
       if (!sent && onShift && hour >= 17) out.push('きょうの日報 まだだよ〜');
       // 日報を読んだAIのひとこと（あれば「ありがと」の代わりに）

@@ -520,6 +520,7 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
 
 <script src="gas-client.js"></script>
 <script src="sieg-roster.js"></script>
+<script src="sieg-shift.js"></script>
 <script src="sieg-products.js"></script>
 <script>
 /* ══════════ ここだけ書き換えれば運用できます ══════════ */
@@ -687,8 +688,10 @@ function fmtN(n){ return Number(n || 0).toLocaleString('ja-JP'); }
    新しい数字が届いたら、そっと入れ替える。名前か月が変わったら使わない */
 var HOME_CACHE = 'siegHomeCache';
 function homeCache(me, month){
-  try { var c = JSON.parse(lsGet(HOME_CACHE) || 'null'); return c && c.me === me && c.month === month ? c : null; } catch(e) { return null; }
+  try { var c = JSON.parse(lsGet(HOME_CACHE) || 'null'); if (!c || c.me !== me || c.month !== month) return null; c.shift = window.SiegPartnerShift ? SiegPartnerShift.fresh(c.shift) : null; return c; } catch(e) { return null; }
 }
+/* パートナー様のシフト（今月と来月）。読めなければ null */
+function partnerShift(me){ return window.SiegPartnerShift ? SiegPartnerShift.load(me).catch(function(){ return null; }) : Promise.resolve(null); }
 function loadHome(){
   var me = getStaff(), my = ++homeGen, PR = window.SiegProducts, G = window.GasClient;
   var now = new Date(), month = ymOf(now), nx = new Date(now.getFullYear(), now.getMonth() + 1, 1), partner = isPartner(me);
@@ -699,7 +702,7 @@ function loadHome(){
   homePromise = Promise.all([
     G.get(PR.API, { action:'gainStats', from:month }).catch(skip),
     partner ? G.get(PR.API, { action:'nippouStatus', month:month }).catch(skip) : null,
-    partner ? (R.shiftPartnerApi ? G.post(R.shiftPartnerApi, { action:'getMyShifts', name:me }, { retry:true }).catch(skip) : null)
+    partner ? partnerShift(me)
             : G.get(STAFF_SHIFT_API, { action:'list', name:me, year:now.getFullYear(), month:now.getMonth() + 1 }).catch(skip),
     partner ? null : G.get(STAFF_SHIFT_API, { action:'list', name:me, year:nx.getFullYear(), month:nx.getMonth() + 1 }).catch(skip),
     G.get(PR.API, { action:'myHotels', name:me }).catch(skip)
@@ -725,7 +728,7 @@ function retryShift(){
   var now = new Date(), nx = new Date(now.getFullYear(), now.getMonth() + 1, 1), partner = isPartner(me), skip = function(){ return null; };
   shiftRetrying = true; paintToday();
   Promise.all(partner
-    ? [R.shiftPartnerApi ? G.post(R.shiftPartnerApi, { action:'getMyShifts', name:me }, { retry:true }).catch(skip) : null]
+    ? [partnerShift(me)]
     : [G.get(STAFF_SHIFT_API, { action:'list', name:me, year:now.getFullYear(), month:now.getMonth() + 1 }).catch(skip),
        G.get(STAFF_SHIFT_API, { action:'list', name:me, year:nx.getFullYear(), month:nx.getMonth() + 1 }).catch(skip)]
   ).then(function(r){
@@ -785,10 +788,9 @@ var DOWJ = ['日','月','火','水','木','金','土'];
 function myShift(){
   var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
   var lbl = function(yy, mm, dd){ return mm + '/' + dd + '（' + DOWJ[new Date(yy, mm - 1, dd).getDay()] + '）'; };
-  if (HOME.shift && HOME.shift.ok && Array.isArray(HOME.shift.data)) {   // パートナー様：シートの月の分だけ
+  if (HOME.shift && HOME.shift.ok && Array.isArray(HOME.shift.data)) {   // パートナー様：今月と来月
     var list = HOME.shift.data.slice().sort(function(a, b){ return (a.year - b.year) || (a.month - b.month) || (a.startDay - b.startDay); });
     var cur = list.filter(function(x){ return Number(x.year) === y && Number(x.month) === m; });
-    var sheetIsNow = !list.length || cur.length === list.length;
     var tday = cur.filter(function(x){ return x.startDay <= d && d <= x.endDay; })[0] || null;
     var nxt = null;
     list.forEach(function(x){
@@ -798,7 +800,7 @@ function myShift(){
       var day = isCur ? Math.max(x.startDay, d + 1) : x.startDay;
       nxt = { label: lbl(x.year, x.month, day), what: [x.torihiki, x.place].filter(Boolean).join('・') };
     });
-    return { known: sheetIsNow, today: tday ? { what: [tday.torihiki, tday.place].filter(Boolean).join('・'), place: tday.place || '', client: tday.torihiki || '', carrier: tday.carrier || '', hotel: tday.hotel || '' } : null, next: nxt };
+    return { known: HOME.shift.known, today: tday ? { what: [tday.torihiki, tday.place].filter(Boolean).join('・'), place: tday.place || '', client: tday.torihiki || '', carrier: tday.carrier || '', hotel: tday.hotel || '' } : null, next: nxt };
   }
   if (HOME.staffShift && HOME.staffShift.ok) {   // 社員：今月と来月
     var days = HOME.staffShift.days || {}, out = { known:true, today:null, next:null };
@@ -912,7 +914,7 @@ function paintToday(){
       + (t.hotel ? '<span>ホテル泊</span>' : '');
   } else {
     site.className = 'site off';
-    site.textContent = t ? t.place : sh ? 'きょうはシフトなし' : 'シフトを読み込めませんでした';
+    site.textContent = t ? t.place : !sh ? 'シフトを読み込めませんでした' : sh.known ? 'きょうはシフトなし' : '今月のシフト表はまだありません';
     if (sh && sh.next) meta.innerHTML = '<span>次 ' + esc(sh.next.label) + (sh.next.what ? '　' + esc(sh.next.what) : '') + '</span>';
     if (!sh) {   // 読めなかった：その場で読み直せるように
       meta.innerHTML = '<button class="tretry" type="button" id="tRetry"' + (shiftRetrying ? ' disabled' : '') + '>' + (shiftRetrying ? '読み込み中…' : 'もう一度読み込む') + '</button>';
@@ -959,9 +961,11 @@ function rowState(id){
   if (!me) return '';
   if (id === 'shift') {
     if (HOME.loading) return '<span class="r">…</span>';
+    if (isPartner(me) && HOME.shift && HOME.shift.nextEmpty) return '<span class="r alert">来月がまだです</span>';
     if (!isPartner(me) && d >= 20 && HOME.staffNext && HOME.staffNext.ok && !Object.keys(HOME.staffNext.days || {}).length) return '<span class="r alert">来月がまだです</span>';
     var s2 = myShift(); if (!s2) return '';
     if (s2.next) return '<span class="r">次 ' + esc(s2.next.label) + '</span>';
+    if (!s2.known) return '';
     return '<span class="r">予定なし</span>';
   }
   if (id === 'commute') return monthEnd ? '<span class="r alert">月末 ' + (left ? 'あと<span class="n">' + left + '</span>日' : 'きょうまで') + '</span>' : '';

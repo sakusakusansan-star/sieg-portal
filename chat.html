@@ -46,10 +46,12 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   background:color-mix(in srgb,var(--bg1) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .bud{width:46px;height:46px;border-radius:50%;background:#fff;position:relative;overflow:hidden;flex:none;box-shadow:0 4px 12px -4px rgba(40,90,150,.35)}
 .bud img{position:absolute;left:50%;top:2px;width:58px;transform:translateX(-50%)}
-.hd .t b{display:block;font-size:16px;font-weight:900}
-.hd .t small{font-size:11.5px;color:var(--mute);font-weight:700}
+.hd .t b{display:block;font-size:16px;font-weight:900;white-space:nowrap}
+.hd .t{min-width:0}
+.hd .t small{display:block;font-size:11.5px;color:var(--mute);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hd .t small i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3BC57A;margin-right:4px;vertical-align:1px}
-.hd .me{margin-left:auto;font-size:13px;font-weight:900;background:var(--bub);border-radius:999px;padding:7px 13px;box-shadow:var(--shadow)}
+.hd .me{margin-left:auto;flex:none;font-size:13px;font-weight:900;background:var(--bub);border-radius:999px;padding:7px 13px;box-shadow:var(--shadow)}
+@media (max-width:374px){.hd{gap:8px;padding-left:12px;padding-right:12px}}
 .hd .home{display:inline-flex;align-items:center;gap:4px;flex:none;min-height:36px;padding:0 14px 0 10px;border-radius:999px;font-size:14px;font-weight:700;color:var(--ink);background:var(--bub);box-shadow:var(--shadow);text-decoration:none}
 .hd .home svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
@@ -66,6 +68,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .adv b{display:block;font-size:11px;font-weight:900;color:var(--ink2);letter-spacing:.04em}
 .adv.next{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .adv.next b{color:var(--accent)}
+.advgo{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:2px;padding:6px 16px;border-radius:999px;background:var(--accent);color:#fff;font-size:13.5px;font-weight:900;text-decoration:none;align-self:flex-start}
+.advgo svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .adv.prev i{display:inline-block;margin-left:4px;font-style:normal;font-size:11.5px;font-weight:900;border-radius:999px;padding:0 8px;vertical-align:1px}
 .adv.prev.ok i{background:#2E9E63;color:#fff}
 .adv.prev.ng i{background:var(--hot);color:#fff}
@@ -146,9 +150,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     if (ch.undone) rows.push(box('undone', 'やれてないこと', ch.undone));
     if (ch.next) rows.push(box('next', '次はこれ', ch.next));
     if (ch.todo) rows.push('<small>つぎ やること：' + esc(ch.todo) + '（つぎの日報で みるね）</small>');
+    var pr = practiceScene([ch.next, ch.todo].join(' ')) || practiceScene([ch.undone, ch.notice].join(' '));
+    if (pr) rows.push('<a class="advgo" href="practice.html?scene=' + pr[0] + '">' + svg('talk') + '「' + pr[1] + '」を 練習する</a>');
     if (!ch.notice && !ch.undone && !ch.next && ch.hint) rows.push('<small>アドバイス：' + esc(ch.hint) + '</small>');
     return rows.length ? '<span class="advs">' + rows.join('') + '</span>' : '';
   }
+  // アドバイスの言葉から、接客の練習（practice.html）の場面をえらぶ。合うものがなければ出さない
+  var PRACTICE = [['number', '予約番号', /予約番号|MNP|マイページ/i], ['family', '家族に相談', /家族(に|と|へ)?相談|相談(します|して|すると|したい)|持ち帰|即決|再来店|来店の約束|次の来店|検討/], ['call', '声かけ', /キャッチ|声かけ|声をかけ|呼び込み|呼びこみ|足を止め/],
+    ['kids', '子どものスマホ', /親子|子ども|子供|学割|お孫/], ['enough', 'いまのままでいい', /いまのまま|今のまま|興味|断られ|満足/], ['net', '家のネット', /(^|[^観栄])光|Air|ネット|Wi-?Fi|ヒアリング|聞き出|困りごと/i]];
+  function practiceScene(t) { for (var i = 0; i < PRACTICE.length; i++) if (PRACTICE[i][2].test(t)) return PRACTICE[i]; return null; }
   function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -170,6 +180,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
     cal: '<rect x="3" y="5" width="18" height="16" rx="2.2"/><path d="M8 3v4M16 3v4M3 10h18"/>', car: '<rect x="5" y="3" width="14" height="14" rx="2.2"/><path d="M5 11h14M8 21l-1.6-4M16 21l1.6-4"/>',
     rcpt: '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6"/>', bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
     team: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>',
+    talk: '<path d="M3 4.5h12v8H8.5l-3 3v-3H3z"/><path d="M18 9h3v8h-2v3l-3-3h-5.5"/>',
     ask: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.3 2.4c-.5.2-.8.6-.8 1.1v.5M12 17h.01"/>'
   };
   function svg(k) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[k] + '</svg>'; }
@@ -326,7 +337,9 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   function chipsFor(t) {
     var c = [];
     if (canUse('nippou')) c.push({ tool: 'nippou', hot: t.needNippou });
-    ['gain', 'shift', 'commute', 'keihi'].forEach(function (id) { if (canUse(id)) c.push({ tool: id }); });
+    if (canUse('gain')) c.push({ tool: 'gain' });
+    c.push({ link: 'practice.html', label: '接客の練習', ic: 'talk' });
+    ['shift', 'commute', 'keihi'].forEach(function (id) { if (canUse(id)) c.push({ tool: id }); });
     c.push({ ask: 'shift', label: 'シフトは？' });
     if (t.pw && t.pw.inPower) c.push({ ask: 'rank', label: 'ランキング' });
     if (canUse('team')) c.push({ tool: 'team' });
@@ -335,7 +348,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   }
   function paintChips(t) {
     $('chips').innerHTML = chipsFor(t).map(function (c, i) {
-      if (c.link) return '<button type="button" class="chip hot" data-i="' + i + '">' + esc(c.label) + '</button>';
+      if (c.link) return '<button type="button" class="chip' + (c.hot ? ' hot' : '') + '" data-i="' + i + '">' + (c.ic ? svg(c.ic) : '') + esc(c.label) + '</button>';
       return c.tool ? '<button type="button" class="chip' + (c.hot ? ' hot' : '') + '" data-i="' + i + '">' + svg(TOOLS[c.tool].ic) + esc(TOOLS[c.tool].name) + '</button>'
         : '<button type="button" class="chip ask" data-i="' + i + '">' + svg('ask') + esc(c.label) + '</button>';
     }).join('');

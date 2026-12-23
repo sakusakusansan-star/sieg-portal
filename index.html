@@ -564,6 +564,9 @@ var TOOLS = [
   { id:'keihi', name:'経費精算', desc:'領収書をAIで自動読み取り', ic:'rcpt', c:'green', home:true,
     for:R.forTool('keihi'), withName:true, url:'https://sakusakusansan-star.github.io/keihi23/' },
 
+  { id:'practice', name:'接客の練習', desc:'ぼのぼのがお客さん役。ふりかえり付き', ic:'talk', c:'amber', home:true,
+    for:EVERYONE, withName:true, url:'practice.html' },
+
   { id:'sheet', name:'シフト表を見る', desc:'みんなのシフト（スプレッドシート）', ic:'grid', c:'blue', group:'B',
     for:EVERYONE, url:'https://docs.google.com/spreadsheets/d/1wRBlTC_U2Mek5xj1YDFUEuAdRRlcVGZGIy_3WmmJLsQ/edit?usp=sharing' },
 
@@ -597,6 +600,7 @@ var ICONS = {
   flag :'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
   team :'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.9.3 5 2.6 5 5.8"/>',
   bolt :'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  talk :'<path d="M3 4.5h12v8H8.5l-3 3v-3H3z"/><path d="M18 9h3v8h-2v3l-3-3h-5.5"/>',
   tel  :'<path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a1 1 0 0 1-1 1A17 17 0 0 1 4 5a1 1 0 0 1 1-1z"/>'
 };
 function $(s){ return document.querySelector(s); }
@@ -662,6 +666,7 @@ function toolRow(t, showFlag){
 /* ホームは使う回数でまとめる */
 var HOME_GROUPS = [
   { name:'毎日', size:'big', ids:['nippou', 'gain'] },
+  { name:'練習', size:'small', ids:['practice'] },
   { name:'月に1回', size:'small', ids:['shift', 'commute', 'keihi'] },
   { name:'見る', size:'small', ids:['power', 'team'], more:['sheet', 'docs'] }   // more はツール一覧だけに出す
 ];
@@ -920,7 +925,7 @@ function paintTools(){
   var me = getStaff();
   var mine = TOOLS.filter(function(t){ return usable(t, me); });
   $('#homeTools').innerHTML = me ? scoreHtml(me) + rowsHtml(me) : '';
-  /* ツール一覧も、ホームと同じまとまり（毎日／月に1回／見る）で並べる */
+  /* ツール一覧も、ホームと同じまとまり（毎日／練習／月に1回／見る）で並べる */
   var listed = {};
   $('#toolList').innerHTML = HOME_GROUPS.map(function(g, i){
     var ts = g.ids.concat(g.more || []).map(findTool).filter(function(t){ return t && mine.indexOf(t) >= 0; });

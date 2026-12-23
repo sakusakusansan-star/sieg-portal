@@ -9,7 +9,7 @@
  *  - お知らせAPI（GAS）は一切キャッシュせず、常にネットワークへ通す。
  */
 
-var VERSION = 'v117'; // アイコン差し替え・資料追加など、配布物を入れ替えたら上げる
+var VERSION = 'v118'; // アイコン差し替え・資料追加など、配布物を入れ替えたら上げる
 var SHELL_CACHE = 'sieg-shell-' + VERSION;
 var ASSET_CACHE = 'sieg-asset-' + VERSION;
 // 画像・フォント：版を付けない＝更新しても残す。中身が変わったら裏で入れ替わり、消えたファイルはキャッシュからも消える
@@ -29,6 +29,8 @@ var PRECACHE = [
   './team.html',
   './chat.html',
   './wrapped.html',
+  './practice.html',
+  './practice.json',
   './gas-client.js',
   './sieg-nav.js',
   './sieg-theme.css',
@@ -169,6 +171,8 @@ self.addEventListener('fetch', function(e) {
   }
 
   if (url.origin === self.location.origin) {
+    // 接客の練習の場面（practice.json）は、文章を直したらすぐ届くように、ページと同じくネットワーク優先
+    if (/\/practice\.json$/.test(url.pathname)) { e.respondWith(networkFirst(req)); return; }
     if (isImage(url)) { e.respondWith(cacheFirst(req, IMG_CACHE, IMG_REFRESH_MS)); return; }
     e.respondWith(cacheFirst(req, ASSET_CACHE, 0));
   }

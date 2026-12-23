@@ -443,20 +443,25 @@ body.kb .cmp{padding-bottom:8px}
       log: S.items.filter(function (x) { return x.k === 'me' || x.k === 'c' || x.raw; }).map(function (x) { return x.k === 'me' ? { me: 1, t: x.t } : { t: x.raw || x.t, mood: x.mood || person.mood, told: x.told || [] }; }) };
   }
   // AI がこみ合っているとき（1分に使える回数が決まっている）は、少し待って自動で送り直す。wait(true) で待っていることを知らせる
-  var BUSY_WAIT = [8000, 16000, 26000];
-  function call(mode, wait, tries) {
-    var mine = S; tries = tries || 0;
-    return G.post(API, body(mode), { retry: true, attempts: 3, timeoutMs: 60000 }).then(function (r) {
+  // 返事がいつもより遅いときは、早めに見切ってもう一度送る（先に送った分の返事ができていれば、GAS の控えからすぐ返る）
+  var BUSY_WAIT = [8000, 16000, 26000], SLOW_MS = { talk: 14000, review: 20000 };
+  function call(mode, wait, busyN, slowN) {
+    var mine = S; busyN = busyN || 0; slowN = slowN || 0;
+    function again(ms, b, s) {
+      wait(true);
+      return new Promise(function (ok) { setTimeout(ok, ms); }).then(function () {
+        if (S !== mine) throw new Error('閉じた');   // 待っているあいだに会話を閉じた：続きを開いたときに、また送る
+        return call(mode, wait, b, s);
+      });
+    }
+    return G.post(API, body(mode), { retry: true, attempts: 3, timeoutMs: slowN < 2 ? SLOW_MS[mode] : 60000 }).then(function (r) {
       if (r && r.ok) return r;
-      if (r && r.busy && tries < BUSY_WAIT.length && S === mine) {
-        wait(true);
-        return new Promise(function (ok) { setTimeout(ok, BUSY_WAIT[tries]); }).then(function () {
-          if (S !== mine) throw new Error('閉じた');   // 待っているあいだに会話を閉じた：続きを開いたときに、また送る
-          return call(mode, wait, tries + 1);
-        });
-      }
+      if (r && r.busy && busyN < BUSY_WAIT.length && S === mine) return again(BUSY_WAIT[busyN], busyN + 1, slowN);
       var err = new Error(r && r.error && !/^名前がありません/.test(r.error) ? r.error : 'いま 準備中だよ。もう少しだけ まってね');
       err.over = r && r.over; err.old = r && r.old; throw err;
+    }, function (e) {
+      if (e && e.kind === 'timeout' && slowN < 2 && S === mine) return again(300, busyN, slowN + 1);
+      throw e;
     });
   }
   function ask() {

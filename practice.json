@@ -1,5 +1,5 @@
 {
- "v": "2026-12-23d",
+ "v": "2026-12-23e",
  "turns": 8,
  "limit": {
   "all": 300,
@@ -13,12 +13,11 @@
   ],
   "talkLevel": "minimal",
   "review": [
-   "gemini-3.5-flash-lite",
    "gemini-3.1-flash-lite",
+   "gemini-3.5-flash-lite",
    "gemini-flash-lite-latest"
   ],
-  "reviewLevel": "medium",
-  "reviewTokens": 4000
+  "reviewLevel": "low"
  },
  "shops": {
   "docomo": {

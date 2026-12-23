@@ -543,7 +543,9 @@ body.kb .cmp{padding-bottom:8px}
       return '<li class="' + (ok ? 'ok' : '') + '"><i>' + (ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' : '') + '</i><span>' + esc(fill(t, V)) + '<span class="sr">' + (ok ? '：できた' : '：まだ') + '</span></span></li>'; }).join('') + '</ul></section>';
     var good = r.good.filter(function (g) { return g.quote; });   // 本人の言葉が付いているものだけ（根拠のないほめ言葉は出さない）
     if (good.length) h += '<section><h2>良かったところ</h2>' + good.map(function (g) { return q(g.quote) + '<p>' + esc(g.why) + '</p>'; }).join('') + '</section>';
-    if (r.fix && (r.fix.why || r.fix.say)) h += '<section><h2>ここを直すと、もっといい</h2>' + q(r.fix.quote) + (r.fix.why ? '<p>' + esc(r.fix.why) + '</p>' : '') + (r.fix.say ? '<span class="lab">たとえば、こう言ってみよう</span>' + q(r.fix.say, 'to') : '') + '</section>';
+    // 「直すところはないよ」と文で返ってきたときも、なかったことにする
+    var fx = r.fix && (r.fix.why || r.fix.say) && !(!r.fix.quote && /直す(ところ|点)[はも]?.{0,6}(ない|なかった|ありません)/.test(r.fix.why || ''));
+    if (fx) h += '<section><h2>ここを直すと、もっといい</h2>' + q(r.fix.quote) + (r.fix.why ? '<p>' + esc(r.fix.why) + '</p>' : '') + (r.fix.say ? '<span class="lab">たとえば、こう言ってみよう</span>' + q(r.fix.say, 'to') : '') + '</section>';
     else h += '<section><h2>直すところ</h2><p>今回は なかったよ。この調子で、ほかの場面も やってみよう</p></section>';
     if (r.next) h += '<section><h2>次の接客で やること</h2><p class="nx">' + esc(r.next) + '</p></section>';
     return h;

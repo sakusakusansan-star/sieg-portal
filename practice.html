@@ -446,15 +446,18 @@ body.kb .cmp{padding-bottom:8px}
   // 見切った分を「失敗」として記録しないように、G.post の時間切れは GAS の上限（6分）より長くして、あきらめる時間はここで決める
   var SLOW = { talk: [14000, 28000, 60000], review: [20000, 40000, 75000] };
   function first(mode, wait) {
-    var mine = S, b = body(mode), t = SLOW[mode], ids;
+    var mine = S, b = body(mode), t = SLOW[mode], t0 = Date.now(), ids;
     return new Promise(function (ok, ng) {
       function shoot() { G.post(API, b, { retry: true, attempts: 3, timeoutMs: 400000 }).then(ok, ng); }
       function more() { if (S === mine) { wait(true); shoot(); } }
-      ids = [setTimeout(more, t[0]), setTimeout(more, t[1]), setTimeout(function () {
+      function stop() {
+        // 待っているあいだに、ほかのアプリへ切りかえていた（スマホが時計を止めていた）：戻ったところから、もう少し待つ
+        if (Date.now() - t0 > t[2] + 5000) { t0 = Date.now(); ids.push(setTimeout(stop, t[0])); return; }
         var e = new Error('時間がかかりすぎたので止めました。少し待って、もう一度お試しください。'); e.kind = 'timeout'; e.detail = '練習の返事が ' + t[2] / 1000 + '秒たっても届きませんでした。';
         if (S === mine && G.report) G.report(e, { what: 'practice' });
         ng(e);
-      }, t[2])];
+      }
+      ids = [setTimeout(more, t[0]), setTimeout(more, t[1]), setTimeout(stop, t[2])];
       shoot();
     }).then(function (r) { ids.forEach(clearTimeout); return r; }, function (e) { ids.forEach(clearTimeout); throw e; });
   }

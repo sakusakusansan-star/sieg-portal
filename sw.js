@@ -9,13 +9,15 @@
  *  - お知らせAPI（GAS）は一切キャッシュせず、常にネットワークへ通す。
  */
 
-var VERSION = 'v119'; // アイコン差し替え・資料追加など、配布物を入れ替えたら上げる
+var VERSION = 'v120'; // アイコン差し替え・資料追加など、配布物を入れ替えたら上げる
 var SHELL_CACHE = 'sieg-shell-' + VERSION;
 var ASSET_CACHE = 'sieg-asset-' + VERSION;
 // 画像・フォント：版を付けない＝更新しても残す。中身が変わったら裏で入れ替わり、消えたファイルはキャッシュからも消える
 var IMG_CACHE = 'sieg-img';
 var FONT_CACHE = 'sieg-font';
-var CURRENT = [SHELL_CACHE, ASSET_CACHE, IMG_CACHE, FONT_CACHE];
+// 戦闘力の音（合わせて約1.1MB）：音を出す設定の人だけが読む。1回読んだら取り直さない。音を作り直したら、ここと power-fx.js の ?v= の数字を上げる
+var SOUND_CACHE = 'sieg-sound-1';
+var CURRENT = [SHELL_CACHE, ASSET_CACHE, IMG_CACHE, FONT_CACHE, SOUND_CACHE];
 var IMG_REFRESH_MS = 60 * 60 * 1000;   // 画像は1時間たったら裏で新しい版を確かめる
 
 var SHELL = './index.html';
@@ -174,6 +176,7 @@ self.addEventListener('fetch', function(e) {
     // 接客の練習の場面（practice.json）は、文章を直したらすぐ届くように、ページと同じくネットワーク優先
     if (/\/practice\.json$/.test(url.pathname)) { e.respondWith(networkFirst(req)); return; }
     if (isImage(url)) { e.respondWith(cacheFirst(req, IMG_CACHE, IMG_REFRESH_MS)); return; }
+    if (/\.mp3$/i.test(url.pathname)) { e.respondWith(cacheFirst(req, SOUND_CACHE, Infinity)); return; }
     e.respondWith(cacheFirst(req, ASSET_CACHE, 0));
   }
 });

@@ -1,0 +1,36 @@
+/LICENSE
+/README.md
+/Readme.txt
+/Brass/F Horn/sus/*
+/Brass/F Horn/stac/*_v[23]_*
+/Brass/Trumpet/sus/*_v3_*
+/Brass/Trumpet/susvib/*_v2_*
+/Brass/Trumpet/stac/*_v3_*
+/Brass/Tenor Trombone/sus/*_v[23]_*
+/Brass/Tenor Trombone/stac/*_v[34]_*
+/Brass/OldTrombone/Sustain/*_v5_1.wav
+/Brass/Tuba/sus/*
+/Brass/Tuba/stac/*_v[23]_rr[12]_*
+/Strings/Violin Section/susVib/*_v2.wav
+/Strings/Violin Section/Spic/*_v2_*
+/Strings/Violin Section/Trem/*
+/Strings/Viola Section/susvib/*_v2_*
+/Strings/Viola Section/spic/*_v2_*
+/Strings/Viola Section/trem/*
+/Strings/Cello Section/susvib/*_v3_*
+/Strings/Cello Section/spic/*_v2_*
+/Strings/Cello Section/trem/*
+/Strings/Solo Contrabass/SusVib/*_v3_*
+/Strings/Solo Contrabass/Spic/*
+/Strings/Solo Contrabass/Trem/*
+/Percussion/*.wav
+/Percussion/Timpani/*
+/VSCO 1 Percussion/drums/bass/*
+/VSCO 1 Percussion/drums/other/ethnic/giant/*
+/VSCO 1 Percussion/drums/tenor/*
+/VSCO 1 Percussion/drums/snare/drum1/*
+/VSCO 1 Percussion/drums/snare/drum3_marching/*
+/VSCO 1 Percussion/varMetal/Cymbals/clash/*.wav
+/VSCO 1 Percussion/varMetal/Cymbals/susp/*.wav
+/VSCO 1 Percussion/varMetal/Gong/*.wav
+/Keys/Organ/Loud/*

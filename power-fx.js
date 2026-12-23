@@ -2,16 +2,17 @@
    power-fx.js — 戦闘力の演出の道具
 
    火花・衝撃波・斬撃・破片・集中線・いなずま・紙吹雪・オーラ・画面のゆれ・音。
-   戦闘力の画面（power.html）が使う。絵や音のファイルは使わず、その場で描く・鳴らす（通信が増えない）。
+   戦闘力の画面（power.html）が使う。絵はその場で描く。音は sounds/ の録音（オーケストラ）を鳴らす。
 
      var st = new PowerFX.Stage(canvas);       // canvas の大きさに合わせる
      st.hit(x, y, '#FF7A45', 1);               // 1発（星・輪・火花）
      PowerFX.shake(el, 10, 300);               // ゆれ
-     PowerFX.setSound(true); PowerFX.play('hit');
+     PowerFX.setSound(true);                   // 音を出す（ここで初めて音を読みこむ）
+     PowerFX.music('bgm'); PowerFX.play('stab3', { beat:true });   // 音楽と、その拍にそろえた1発
 
    ・動きを減らす設定の端末・「演出を出さない」のときは、power.html の側で呼ばない
    ・画面全体の光（flash）は、続けて出ないよう1秒に2回まで（強い点滅で気分が悪くなる人がいるため）
-   ・音は最初は切ってある。画面の「音」を押した人だけ鳴る（店頭で急に鳴らないように）
+   ・音は最初は切ってある。画面の「音」を押した人だけ鳴る（店頭で急に鳴らないように）。切ってある人は、音のファイルを読まない
    ・重い端末では、粒の数を自動で減らす
    ═══════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -356,54 +357,101 @@
   // 振動は、画面に一度さわったあとだけ（さわる前はブラウザが止めて、警告を出す）
   function buzz(p) { try { var u = navigator.userActivation; if (navigator.vibrate && (!u || u.hasBeenActive)) navigator.vibrate(p); } catch (e) {} }
 
-  /* ─── 音（その場で作る。ファイルなし） ─── */
-  var AC = null, bus = null, noiseBuf = null, soundOn = false;
-  function audio() {
+  /* ─── 音 ───
+     sounds/ の録音を、場面に合わせて重ねる（出どころと作り方は sounds/README.md）。
+     ・音を出す設定の人だけ読みこむ（全部で約1.1MB。1回読めば端末に残る）。読めなかった音は、だまって飛ばす
+     ・music() が流れているあいだ、play(名前, { beat:true }) は音楽の拍（16分音符）にそろえて鳴らす
+     ・締めの音（SOLO）は、鳴っている音と音楽を引っこめて主役にする（数字＝引っこめる秒数） */
+  var AC = null, out = null, mus = null, soundOn = false, lib = {}, live = [], song = null, loading = null, turn = 0, aim = 0;
+  var S16 = 60 / 140 / 4;   // 16分音符の長さ（秒）。音楽は1分に140拍、16拍で1まわり
+  var SND_DIR = ((document.currentScript || {}).src || '').replace(/[^\/]*$/, '') + 'sounds/', SND_V = '.mp3?v=1';   // 音を作り直したら数字を上げる（sw.js の SOUND_CACHE も）
+  var BATTLE = 'ok go land bgm stab5 stab4 stab3 stab2 stab1 stab0 a-mnp a-fix a-term a-card a-new cut heavy rank fanfare whoosh'.split(' ');
+  var OTHERS = 'crash1 crash2 crash3 triumph lose bed roll'.split(' ');
+  var PEAK = { cut: 1, rank: 1.55, roll: 1.5 };   // せり上がる音が頂点になる秒。次の音は、ここにぴったり合わせる
+  var SOLO = { cut: .2, heavy: .12, rank: .4, ok: .2, fanfare: .25, triumph: .25, lose: .3, roll: .6 };
+
+  // 大きさの山：当たるたびに少しずつ大きく、とどめでいちばん大きく、締めの曲は堂々と
+  var VOL = { bgm: .8, land: .95, stab0: .7, stab1: .75, stab2: .8, stab3: .86, stab4: .93, heavy: 1.3, rank: 1.15, fanfare: 1.35, triumph: 1.3, ok: 1.1, lose: 1.15 };
+
+  function audio() {   // 鳴らす用意。さわる前はブラウザが止めているので、呼ばれるたびに起こす
     if (!soundOn) return null;
-    var K = global.AudioContext || global.webkitAudioContext;
-    if (!K) return null;
     if (!AC) {
+      var K = global.AudioContext || global.webkitAudioContext;
+      if (!K) return null;
       try { AC = new K(); } catch (e) { return null; }
-      var cp = AC.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 6;
-      bus = AC.createGain(); bus.gain.value = .5; bus.connect(cp); cp.connect(AC.destination);
-      noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
-      var d = noiseBuf.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      var lim = AC.createDynamicsCompressor();   // 音が重なっても割れないように、頭をおさえる
+      lim.threshold.value = -4; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .12;
+      out = AC.createGain(); out.gain.value = .6;   // 全体の大きさ（動画サイトの音と同じくらい）
+      out.connect(lim); lim.connect(AC.destination);
+      mus = AC.createGain(); mus.connect(out);
     }
-    if (AC.state === 'suspended' && AC.resume) AC.resume();
+    if (AC.state !== 'running' && AC.resume) { var p = AC.resume(); if (p && p.catch) p.catch(function () {}); }
     return AC;
   }
-  function env(g, t, vol, dur) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dur); }
-  function tone(type, f0, f1, dur, vol, at) {
-    var t = AC.currentTime + (at || 0), o = AC.createOscillator(), g = AC.createGain();
-    o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
-    env(g, t, vol, dur); o.connect(g); g.connect(bus); o.start(t); o.stop(t + dur + .03);
+  // 頭に入れてある目印（短いパルス）を探す。mp3 は機種によって頭に無音が付くので、これで正確な位置から鳴らす
+  function headOf(b) {
+    var d = b.getChannelData(0), n = Math.round(b.sampleRate * .07), m = 0, k = 0;
+    for (var i = 0; i < n; i++) { var a = Math.abs(d[i]); if (a > m) { m = a; k = i; } }
+    return (m > .3 ? k / b.sampleRate : .012) + .12;
   }
-  function hiss(type, f0, f1, q, dur, vol, at) {
-    var t = AC.currentTime + (at || 0), s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-    s.buffer = noiseBuf; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
-    env(g, t, vol, dur); s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * .5); s.stop(t + dur + .03);
+  function load() {   // 4つずつ、バトルで使うものから読む
+    if (loading || !audio()) return;
+    var q = BATTLE.concat(OTHERS).filter(function (n) { return !lib[n]; }); if (!q.length) return;
+    function next() {
+      var n = q.shift(); if (!n || !soundOn) return Promise.resolve();
+      return fetch(SND_DIR + n + SND_V, { priority: 'low' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(function (a) { return new Promise(function (ok, ng) { var p = AC.decodeAudioData(a, ok, ng); if (p && p.catch) p.catch(ng); }); })
+        .then(function (b) { lib[n] = { b: b, t: headOf(b) }; }).catch(function () {}).then(next);
+    }
+    loading = Promise.all([next(), next(), next(), next()]).then(function () { loading = null; });
   }
-  var SOUNDS = {
-    tick: function () { tone('square', 1250, 1250, .035, .07); },
-    ok: function () { tone('triangle', 660, 660, .09, .3); tone('triangle', 990, 990, .16, .3, .08); },
-    slash: function () { hiss('bandpass', 900, 6200, 1.2, .16, .6); },
-    hit: function () { hiss('lowpass', 3200, 260, .8, .13, .9); tone('sine', 170, 46, .17, .95); },
-    heavy: function () { hiss('lowpass', 4200, 120, .7, .5, 1); tone('sine', 130, 28, .55, 1); tone('square', 70, 30, .3, .25); },
-    rise: function () { tone('sawtooth', 90, 720, .7, .12); hiss('bandpass', 300, 5200, 2, .7, .28); },
-    cut: function () { hiss('bandpass', 1500, 8000, 3, .28, .5); tone('sine', 2350, 2350, .55, .2, .05); tone('sine', 3520, 3520, .6, .13, .09); },
-    rank: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone('triangle', f, f, .32, .38, i * .075); tone('square', f, f, .2, .07, i * .075); }); hiss('highpass', 5000, 9000, .7, .5, .18, .22); },
-    down: function () { tone('triangle', 520, 300, .22, .3); tone('triangle', 330, 180, .34, .3, .16); },
-    crash: function () { hiss('lowpass', 1500, 90, .8, .42, .95); tone('sine', 95, 32, .3, .8); for (var i = 0; i < 4; i++) hiss('bandpass', rnd(300, 900), 160, 2, .1, .4, .06 + i * .06); },
-    roll: function () { for (var i = 0; i < 34; i++) hiss('bandpass', 420, 240, 1.2, .07, .12 + i * .012, i * .042); },
-    fanfare: function () { [[523, 0], [523, .13], [523, .26], [698, .39], [880, .62], [1047, .85]].forEach(function (n, i) { var d = i === 5 ? .9 : i > 2 ? .24 : .12; tone('sawtooth', n[0], n[0], d, .15, n[1]); tone('triangle', n[0] / 2, n[0] / 2, d, .28, n[1]); }); }
-  };
-  function play(name) { try { if (audio() && SOUNDS[name]) SOUNDS[name](); } catch (e) {} }
-  // iPhone は、画面にさわったときでないと音を始められない。音を出す設定なら、最初にさわったときに用意しておく
-  ['pointerdown', 'touchend'].forEach(function (ev) { document.addEventListener(ev, function () { if (soundOn) audio(); }, { passive: true }); });
+  function until(test, ms) {   // test が通るまで待つ。長くても ms だけ
+    var end = Date.now() + ms;
+    return new Promise(function (ok) { (function look() { if (test() || Date.now() >= end) ok(); else setTimeout(look, 30); })(); });
+  }
+  function drop(v, t, sec) { v.g.gain.setTargetAtTime(0, t, sec / 4); try { v.s.stop(t + sec * 1.5); } catch (e) {} }
+  function quiet(t, sec) { live.forEach(function (v) { drop(v, t, sec); }); if (song) { drop(song, t, sec); song = null; } }
+  function voice(n, t, vol, to) {
+    var s = AC.createBufferSource(), g = AC.createGain(), v = { n: n, s: s, g: g };
+    s.buffer = lib[n].b; g.gain.value = vol * (VOL[n] || 1); s.connect(g); g.connect(to);
+    s.onended = function () { var i = live.indexOf(v); if (i >= 0) live.splice(i, 1); g.disconnect(); };
+    return v;
+  }
+  // o.vol＝大きさ、o.beat＝音楽の拍にそろえる、o.wait＝まだ鳴らせないとき（読みこみ中・さわった直後）に待ってよいミリ秒
+  function play(n, o) {
+    o = o || {};
+    if (!soundOn || document.hidden || !audio()) return;
+    if (AC.state !== 'running' || !lib[n]) {   // 遅れて鳴るとおかしいので、待つのは頼まれたときだけ
+      var id = turn, end = o.end || (o.wait ? Date.now() + o.wait : 0);
+      if (Date.now() < end) setTimeout(function () { if (id === turn) play(n, { vol: o.vol, end: end }); }, 40);
+      return;
+    }
+    var now = AC.currentTime, t = now + .012, kind = n.replace(/^(stab|a-|crash).*/, '$1');
+    if (o.beat && song) t = Math.max(song.t + Math.round((now + .01 - song.t) / S16) * S16, now + .003);
+    else if (Math.abs(aim - t) < .08) t = Math.max(aim, now + .003);
+    if (SOLO[n]) { aim = t + (PEAK[n] || 0); turn++; quiet(t, SOLO[n]); }
+    else live.forEach(function (v) { if (v.kind === kind && kind !== n) drop(v, t, .3); });   // 同じ仲間の前の音は、次が鳴ったら引く（和音がにごらない）
+    if (song && kind !== n) { mus.gain.cancelScheduledValues(t); mus.gain.setTargetAtTime(.6, t, .008); mus.gain.setTargetAtTime(1, t + .12, .08); }   // 当たった瞬間だけ、音楽を下げる
+    var v = voice(n, t, o.vol || 1, out); v.kind = kind; live.push(v); v.s.start(t, lib[n].t);
+  }
+  function music(n) {   // くり返す音楽。拍の頭は、いまから0.04秒あと（画面の動きが少し遅れても、当たりの音を拍に間に合わせるため）
+    turn++; if (!soundOn || document.hidden || !audio() || AC.state !== 'running' || !lib[n]) return;
+    var t = AC.currentTime + .04, a = lib[n].t; if (song) drop(song, t, .1);
+    song = voice(n, t, 1, mus); song.t = t; mus.gain.cancelScheduledValues(0); mus.gain.setValueAtTime(1, AC.currentTime);
+    song.s.loop = true; song.s.loopStart = a; song.s.loopEnd = a + S16 * 64; song.s.start(t, a); song.s.stop(t + 40);   // 止め忘れても40秒で終わる
+  }
+  function stop(sec) { turn++; if (AC) quiet(AC.currentTime, sec || .02); }
+  // iPhone は、画面にさわったときでないと音を始められない。さわるたびに確かめる
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { if (soundOn) audio(); }, { passive: true }); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(0); else if (AC) audio(); });
 
   global.PowerFX = {
-    Stage: Stage, Aura: Aura, shake: shake, flash: flash, buzz: buzz, play: play, rgba: rgba, rnd: rnd, pick: pick,
-    setSound: function (v) { soundOn = !!v; if (soundOn) audio(); },
+    Stage: Stage, Aura: Aura, shake: shake, flash: flash, buzz: buzz, rgba: rgba, rnd: rnd, pick: pick,
+    S16: S16, play: play, music: music, stop: stop,
+    setSound: function (v) { if (!v) stop(.05); soundOn = !!v; load(); },
+    ready: function (ms) { load(); return until(function () { return !soundOn || !AC || !loading || BATTLE.every(function (n) { return lib[n]; }); }, ms); },   // バトルの音がそろうまで
+    wake: function (ms) { audio(); return until(function () { return !soundOn || !AC || AC.state === 'running'; }, ms); },   // 音が出せるようになるまで
+    locked: function () { return soundOn && !!AC && AC.state !== 'running'; },   // 音を出す設定なのに、まださわっていないので鳴らせない
     quality: function () { return Q; }
   };
 })(this);

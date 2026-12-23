@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<title>接客の練習｜Sieg</title>
+<meta name="theme-color" content="#DDEFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13233B" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- 字（丸ゴシック 700・900）は待たずに画面を出す（chat.html と同じ） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&display=swap"></noscript>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   接客の練習
+   ぼのぼのがお客さん役になって、文字でやりとりする。終わったら、聞けなかったこと（じつは…）と、
+   良かったところ・直すところを返す。色と字は chat.html（ぼのぼのと話す）と同じ。
+   場面・お客さん・話し方の決まりは practice.json。お客さんの返事とふりかえりは日報の GAS（action: practice）。
+   ═══════════════════════════════════════════════════════════════ */
+:root{
+  --bg1:#DDEFFF; --bg2:#F2F8FF; --bg3:#F7FAFF;
+  --ink:#17324D; --ink2:#46617C; --line:#CFE0F3;
+  --bub:#FFFFFF; --mine:#1F6AE0; --cta:#C2500E; --accent:#4F46E5; --ok:#1E7F57; --sun:#FFC93C; --sunbg:#FFF3D1;
+  --shadow:0 6px 16px -10px rgba(40,90,150,.35);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg1:#13233B; --bg2:#0F1A2B; --bg3:#0E1726;
+    --ink:#E6EEF8; --ink2:#AFC2D8; --line:#2A3B52;
+    --bub:#1A2638; --mine:#2A6FDE; --cta:#C2500E; --accent:#A5A0FF; --ok:#5CC795; --sun:#F2BE3A; --sunbg:#33290F;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 40%,var(--bg3) 100%) fixed;color:var(--ink);
+  font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+  font-weight:700;font-feature-settings:"palt";line-break:strict;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+a{color:inherit;text-decoration:none}
+button,textarea{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.app{max-width:520px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+/* 会話中は、キーボードを出しても入力欄が隠れないよう、見えている高さに合わせる（--vh・--vt は下のプログラムが入れる） */
+body.talking{overflow:hidden}
+body.talking .app{position:fixed;left:0;right:0;top:var(--vt,0px);height:var(--vh,100dvh);min-height:0}
+
+/* ── 上 ── */
+.hd{position:sticky;top:0;z-index:5;flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+  background:color-mix(in srgb,var(--bg1) 82%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+.hd .home{display:inline-flex;align-items:center;gap:4px;flex:none;min-height:44px;padding:0 14px 0 10px;border-radius:999px;font-size:14px;font-weight:700;background:var(--bub);box-shadow:var(--shadow)}
+.hd .home svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.hd h1{min-width:0;font-size:16px;font-weight:900;line-height:1.35;word-break:auto-phrase;text-wrap:balance}
+.hd .me{margin-left:auto;flex:none;font-size:13px;font-weight:900;background:var(--bub);border-radius:999px;padding:7px 13px;box-shadow:var(--shadow)}
+body.talking .hd .me{display:none}
+
+/* ── 場面えらび ── */
+.list{padding:4px 14px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.lead{align-self:flex-start;max-width:92%;background:var(--bub);border-radius:20px 20px 20px 6px;padding:12px 16px;font-size:15px;line-height:1.7;box-shadow:var(--shadow)}
+.lead small{display:block;font-size:12.5px;line-height:1.6;color:var(--ink2)}
+.sec{font-size:13px;font-weight:900;color:var(--ink2);margin:4px 4px -6px}
+.shops{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:16px;padding:4px}
+.shops button{min-height:44px;border-radius:12px;font-size:13px;font-weight:900;line-height:1.3;color:var(--ink2);padding:4px;word-break:keep-all}
+.shops button[aria-checked="true"]{background:var(--bub);color:var(--ink);box-shadow:var(--shadow)}
+.scenes{background:var(--bub);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;list-style:none}
+.scenes li+li{border-top:1px solid var(--line)}
+.sc{width:100%;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;text-align:left;padding:13px 14px;min-height:72px}
+.sc:active{background:color-mix(in srgb,var(--line) 40%,transparent)}
+.sc .ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.sc .ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sc b{display:block;font-size:15.5px;font-weight:900;line-height:1.45;word-break:auto-phrase;text-wrap:balance}
+.sc small{display:block;font-size:12.5px;line-height:1.5;color:var(--ink2)}
+.sc .go{width:16px;height:16px;fill:none;stroke:var(--ink2);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sc .past{color:var(--ok);font-weight:900}
+.sc:disabled{opacity:.55;cursor:default}
+.resume{background:var(--sunbg);border-radius:20px;padding:13px 16px;font-size:14.5px;line-height:1.6}
+.resume b{font-weight:900}
+.resume div{display:flex;gap:8px;margin-top:10px}
+.note{font-size:12.5px;line-height:1.75;color:var(--ink2);padding:0 6px}
+.note li{list-style:none;padding-left:1.1em;text-indent:-1.1em}
+.note li::before{content:"・"}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border-radius:999px;padding:0 20px;font-size:15px;font-weight:900;background:var(--bub);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.main{background:var(--cta);color:#fff;box-shadow:none}
+.btn:active,.chip:active,.send:active{transform:scale(.97)}
+.soon{background:var(--sunbg);border-radius:18px;padding:13px 16px;font-size:14px;line-height:1.7}
+
+/* ── お客さん（会話中は上に残る） ── */
+.cust{flex:none;margin:0 14px;background:var(--bub);border-radius:20px;box-shadow:var(--shadow);padding:10px 14px 10px 10px;display:grid;grid-template-columns:58px 1fr auto;column-gap:11px;align-items:center;position:relative;z-index:4}
+.face{width:58px;height:58px;border-radius:18px;overflow:hidden;background:var(--bg1);display:block}
+.face svg{display:block;width:100%;height:100%}
+.cust .n{font-size:14px;font-weight:900;line-height:1.4;word-break:auto-phrase}
+.cust .m{font-size:12.5px;color:var(--ink2);line-height:1.5}
+.cust .m b{color:var(--ink);font-weight:900}
+.dots{display:inline-flex;gap:4px;vertical-align:1px;margin-left:5px}
+.dots i{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink2);opacity:.55}
+.dots i.on{background:var(--sun);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--sun) 60%,#7A5200);opacity:1}
+.dots i.new{animation:dot .5s cubic-bezier(.2,.8,.3,1.6)}
+@keyframes dot{from{transform:scale(2.2);opacity:.3}to{transform:none;opacity:1}}
+.left{text-align:center;font-size:12px;color:var(--ink2);line-height:1.25}
+.left b{display:block;font-size:27px;font-weight:900;color:var(--ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.left b small{font-size:12px;margin-left:1px}
+.left.few b{color:var(--cta)}
+@media (prefers-color-scheme:dark){.left.few b{color:var(--sun)}}
+.goal{grid-column:1/-1;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:13px;line-height:1.55;color:var(--ink2);word-break:auto-phrase;text-wrap:pretty}
+.goal b{color:var(--ink);font-weight:900;margin-right:.5em}
+body.kb .goal,body.fin .goal,body.kb .hd{display:none}
+body.kb .cust{margin-top:calc(6px + env(safe-area-inset-top))}
+body.kb .cust{grid-template-columns:40px 1fr auto;padding:6px 12px 6px 8px}
+body.kb .face{width:40px;height:40px;border-radius:13px}
+body.kb .left b{font-size:20px}
+
+/* ── 会話 ── */
+.feed{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:9px;padding:16px 14px 18px;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14px);mask-image:linear-gradient(180deg,transparent 0,#000 14px)}
+.feed>*{flex:none}
+.feed>:first-child{margin-top:auto}
+.nar{align-self:center;max-width:92%;text-align:center;font-size:12.5px;line-height:1.6;color:var(--ink2);background:color-mix(in srgb,var(--bub) 65%,transparent);border-radius:14px;padding:5px 13px;word-break:auto-phrase;text-wrap:balance}
+.msg{align-self:flex-start;max-width:84%;background:var(--bub);border-radius:20px 20px 20px 6px;padding:11px 15px;font-size:15.5px;line-height:1.65;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.mine{align-self:flex-end;max-width:84%;background:var(--mine);color:#fff;border-radius:20px 20px 6px 20px;padding:11px 15px;font-size:15.5px;line-height:1.65;overflow-wrap:anywhere}
+.got{align-self:flex-start;margin:-4px 0 2px 6px;font-size:12.5px;font-weight:900;background:var(--sunbg);border-radius:999px;padding:4px 12px}
+.tip{align-self:stretch;border:1.5px dashed color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:16px;padding:9px 14px;font-size:14px;line-height:1.65}
+.tip b{display:block;font-size:12px;font-weight:900;color:var(--accent)}
+.look{align-self:stretch;background:color-mix(in srgb,var(--bub) 60%,transparent);border-radius:18px;padding:12px 16px;font-size:14px;line-height:1.6;color:var(--ink2)}
+.look b{display:block;font-size:12.5px;font-weight:900;color:var(--ink);margin-bottom:4px}
+.look ul{list-style:none;display:flex;flex-direction:column;gap:3px}
+.look li{padding-left:1.3em;text-indent:-1.3em;word-break:auto-phrase}
+.look li::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.68em;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.endn{align-self:center;text-align:center;font-size:14.5px;font-weight:900;line-height:1.6;padding:6px 0}
+.fail{align-self:stretch;background:var(--sunbg);border-radius:16px;padding:12px 15px;font-size:14px;line-height:1.65}
+.fail div{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.typing{align-self:flex-start;background:var(--bub);border-radius:20px 20px 20px 6px;padding:15px 17px;display:flex;gap:5px;box-shadow:var(--shadow)}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--ink2);animation:blink 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+.in{animation:pop .24s cubic-bezier(.2,.8,.3,1.1) backwards}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ── 入力 ── */
+.cmp{flex:none;padding:8px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg3)}
+body.kb .cmp{padding-bottom:8px}
+.tools{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 8px;padding:1px 14px}
+.tools::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;min-height:38px;background:var(--bub);border:1.5px solid var(--line);border-radius:999px;padding:0 14px;font-size:13.5px;font-weight:900}
+.chip:disabled{opacity:.45}
+.box{display:flex;align-items:flex-end;gap:8px}
+.box textarea{flex:1;min-width:0;resize:none;border:1.5px solid var(--line);border-radius:22px;background:var(--bub);padding:10px 16px;font-size:16px;line-height:1.5;min-height:47px;max-height:124px}
+.box textarea:focus{outline:none;border-color:var(--mine);box-shadow:0 0 0 3px color-mix(in srgb,var(--mine) 25%,transparent)}
+.box textarea::placeholder{color:var(--ink2);opacity:.85}
+.send{flex:none;width:47px;height:47px;border-radius:50%;background:var(--mine);color:#fff;display:grid;place-items:center}
+.send svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.send:disabled{opacity:.4}
+.cnt{font-size:12px;color:var(--ink2);text-align:right;padding:4px 58px 0 0;font-variant-numeric:tabular-nums}
+.fin{display:flex;gap:8px}
+.fin .btn{flex:1 1 auto;min-height:52px;padding:0 14px}
+.fin .main{flex-grow:3;font-size:16px}
+
+/* ── ふりかえり ── */
+.rev{align-self:stretch;background:var(--bub);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;font-size:14.5px;line-height:1.7}
+.rev section{padding:15px 16px 16px}
+.rev section+section,.rev .ai section{border-top:1px solid var(--line)}
+.rev h2{font-size:15px;font-weight:900;line-height:1.5;margin-bottom:8px}
+.rev h2 em{font-style:normal;font-size:24px;margin-left:6px;font-variant-numeric:tabular-nums}
+.rev h2 em small{font-size:15px;color:var(--ink2)}
+.facts{list-style:none;display:flex;flex-direction:column;gap:7px}
+.facts li{border-radius:14px;padding:8px 13px;background:color-mix(in srgb,var(--ok) 11%,transparent)}
+.facts li b{display:block;font-size:12.5px;font-weight:900;color:var(--ok);line-height:1.5}
+.facts li.un{background:var(--sunbg);transform-origin:50% 0}
+.facts li.un b{color:inherit}
+.facts li.un b::before{content:"じつは… "}
+.rev.go .facts li.un{animation:flip .42s cubic-bezier(.2,.8,.3,1.05) backwards;animation-delay:calc(.25s + var(--i)*.22s)}
+@keyframes flip{from{opacity:0;transform:perspective(600px) rotateX(-75deg)}to{opacity:1;transform:none}}
+.q{display:block;width:fit-content;max-width:100%;background:color-mix(in srgb,var(--mine) 13%,transparent);border-radius:14px 14px 4px 14px;padding:7px 13px;margin:2px 0 5px auto;font-size:14px}
+.q.to{background:var(--mine);color:#fff;font-size:15px;margin-top:9px}
+.lab{display:block;font-size:12.5px;font-weight:900;color:var(--ink2);text-align:right;margin-top:9px}
+.rev p+.q{margin-top:12px}
+.nx{font-size:16.5px;font-weight:900;line-height:1.6;word-break:auto-phrase}
+.wait{color:var(--ink2);display:flex;align-items:center;gap:9px}
+.wait .typing{box-shadow:none;padding:0;background:none}
+@media (prefers-reduced-motion:reduce){.in,.typing i,.dots i.new,.rev.go .facts li.un{animation:none}.btn:active,.chip:active,.send:active{transform:none}}
+@media (max-width:350px){.cust{column-gap:9px;padding-right:11px}.sc{gap:10px;padding:12px}.shops button{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hd">
+    <a class="home" id="back" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="backT">ポータル</span></a>
+    <h1 id="ttl">接客の練習</h1>
+    <span class="me" id="me" hidden></span>
+  </header>
+  <main class="list" id="list"></main>
+  <section class="cust" id="cust" aria-label="お客さん" hidden></section>
+  <div class="feed" id="feed" role="log" aria-label="会話" tabindex="-1" hidden></div>
+  <form class="cmp" id="cmp" autocomplete="off" hidden>
+    <div id="typeArea">
+      <div class="tools" id="tools"></div>
+      <div class="box">
+        <textarea id="txt" rows="1" maxlength="200" enterkeyhint="enter" aria-label="お客さんに言うこと" placeholder="お客さんに 話しかける"></textarea>
+        <button class="send" id="send" type="submit" aria-label="送る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+      </div>
+      <div class="cnt" id="cnt" hidden></div>
+    </div>
+    <div class="fin" id="fin" hidden></div>
+  </form>
+</div>
+
+<script src="gas-client.js"></script>
+<script src="sieg-roster.js"></script>
+<script src="sieg-products.js?v=2"></script>
+<script>
+(function () {
+  'use strict';
+  var R = window.SiegRoster, G = window.GasClient, API = window.SiegProducts.API;
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function lsGet(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+  function lsSet(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function lsObj(k) { try { return JSON.parse(lsGet(k) || 'null'); } catch (e) { return null; } }
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var NOW_KEY = 'siegPractice', DONE_KEY = 'siegPracticeDone', SHOP_KEY = 'siegPracticeShop';   // とちゅうの会話・場面ごとの前回・えらんだお店
+  var MOODS = ['', 'もう帰りたい', 'ちょっと引いている', 'ふつう', 'いい感じ', 'とても前向き'];
+  var ENDS = { buy: '申しこみが 決まったよ！', next: 'また会う約束が できたよ', leave: 'お客さんは 行ってしまったよ', time: 'やりとりは ここまでだよ', stop: 'ここで おわりにしたよ' };
+  var ICONS = {
+    wifi: '<path d="M3 9.5a13 13 0 0 1 18 0M6 13a8.6 8.6 0 0 1 12 0M9 16.4a4.4 4.4 0 0 1 6 0M12 20h.01"/>',
+    key: '<circle cx="8" cy="15" r="4.2"/><path d="M11 12l8.5-8.5M16 7l3 3M13.5 9.5l2 2"/>',
+    home: '<path d="M4 11.5 12 4.5l8 7M6 10v9.5h12V10"/><path d="M10 19.5V14h4v5.5"/>',
+    voice: '<path d="M4 10v4h3.5l5.5 4.5v-13L7.500 10z"/><path d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>',
+    hand: '<path d="M8 12.500V6a1.600 1.600 0 0 1 3.200 0v5M11.200 11V4.600a1.600 1.600 0 0 1 3.200 0V11M14.400 11V6.200a1.600 1.600 0 0 1 3.200 0V14c0 4-2.300 6.500-5.800 6.500-3 0-4.300-1.300-5.600-3.800L4.400 13a1.500 1.500 0 0 1 2.500-1.500L8 13"/>',
+    kid: '<rect x="7" y="2.800" width="10" height="18.400" rx="2.400"/><path d="M10.500 18.300h3"/><path d="M10 9.500h.01M14 9.500h.01M10 12.200c1.200 1.100 2.800 1.100 4 0"/>'
+  };
+  var CHEV = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+
+  var me = lsGet('siegStaff');
+  if (!R || R.everyone.indexOf(me) < 0) {
+    $('list').innerHTML = '<div class="lead">まず トップで、自分の名前を えらんでね。</div><a class="btn main" href="./">トップへ</a>';
+    return;
+  }
+  $('me').textContent = me; $('me').hidden = false;
+
+  /* ── お客さんの顔（気持ち 1〜5 で変わる。[髪の形, 髪の色, はだの色]） ── */
+  var HAIR = {
+    short: ['', '<path d="M17 28C15 15 23 9 32 9s17 6 15 19c-1.500-5-4-8-8.500-9.500C32 21 24.500 20 20.500 20.500 18.500 23 17.500 25 17 28Z"/>'],
+    part: ['', '<path d="M17 29C14 14 23 8 33 8c10 0 16 7 14 21-1.500-6-5-10-11-12.500C31 20 24 21 20.500 22 18.500 24 17.500 26 17 29Z"/>'],
+    bob: ['<path d="M14 28C12 13 22 7 32 7s20 6 18 21v13c-3 4-9 4-9 4H23s-6 0-9-4Z"/>', '<path d="M17 29C16 15 23 10 32 10s16 5 15 19c-6-1.500-11-5-14.500-10C29 24 23 27.500 17 29Z"/>'],
+    wave: ['<path d="M15 31c-4-4-2-9 1-11-1-7 5-11 9-11 4-4 11-4 14 0 5 0 10 4 9 11 3 2 5 7 1 11Z"/>', '<path d="M17 28c-1-6 2-9 5-9 2-4 7-4 10-2 3-2 8-2 10 2 3 0 6 3 5 9-3-3-6-5-9-5-4 1-9 1-12 0-3 0-6 2-9 5Z"/>'],
+    bun: ['<circle cx="32" cy="7" r="6"/>', '<path d="M17 28C15 15 23 10 32 10s17 5 15 18c-3-6-8-9-15-9s-12 3-15 9Z"/>']
+  };
+  var CLOTH = ['#7FA8D9', '#8FBF9F', '#D9A07F', '#A79BD1', '#C9B26B', '#D58FA3'];
+  function face(p, mood, idx) {
+    var h = HAIR[p.face[0]] || HAIR.short, line = 'fill="none" stroke="#3A2A22" stroke-width="2" stroke-linecap="round"';
+    var brow = { 1: 'M23 24.500l6 2.500M41 24.500l-6 2.500', 2: 'M23 25.500h5.500M35.500 25.500H41', 3: 'M23.500 25q2.500-1.500 5 0M35.500 25q2.500-1.500 5 0', 4: 'M23.500 24.500q2.500-2 5 0M35.500 24.500q2.500-2 5 0', 5: 'M23.500 23q2.500-2.500 5 0M35.500 23q2.500-2.500 5 0' }[mood];
+    var eyes = mood === 5 ? '<path d="M24 31q2.200-3 4.400 0M35.600 31q2.200-3 4.400 0" ' + line + '/>'
+      : mood <= 2 ? '<path d="M24 30.500h4.500M35.500 30.500H40" ' + line + '/>' : '<circle cx="26.200" cy="30.500" r="1.900" fill="#3A2A22"/><circle cx="37.800" cy="30.500" r="1.900" fill="#3A2A22"/>';
+    var mouth = { 1: 'M27 40q5-4 10 0', 2: 'M28 39q4-1.500 8 0', 3: 'M28.500 38.500h7', 4: 'M27.500 37.500q4.500 4 9 0', 5: '' }[mood];
+    return '<svg viewBox="0 0 64 64" role="img" aria-label="お客さんの顔：' + MOODS[mood] + '">'
+      + '<g fill="' + p.face[1] + '">' + h[0] + '</g><path d="M9 64c1-12 11-15 23-15s22 3 23 15Z" fill="' + CLOTH[idx % CLOTH.length] + '"/>'
+      + '<path d="M28 41h8v8c-2 3-6 3-8 0Z" fill="' + p.face[2] + '"/><circle cx="17.500" cy="31" r="3" fill="' + p.face[2] + '"/><circle cx="46.500" cy="31" r="3" fill="' + p.face[2] + '"/>'
+      + '<ellipse cx="32" cy="30" rx="14.500" ry="15.500" fill="' + p.face[2] + '"/><g fill="' + p.face[1] + '">' + h[1] + '</g>'
+      + (mood >= 4 ? '<circle cx="22.500" cy="35.500" r="2.600" fill="#F2A08B" opacity=".6"/><circle cx="41.500" cy="35.500" r="2.600" fill="#F2A08B" opacity=".6"/>' : '')
+      + '<path d="' + brow + '" ' + line.replace('"2"', '"1.600"') + '/>' + eyes
+      + (mood === 5 ? '<path d="M27 37h10c0 5-10 5-10 0Z" fill="#8C3B34"/>' : '<path d="' + mouth + '" ' + line + '/>') + '</svg>';
+  }
+
+  /* ── 場面のデータ ── */
+  var D = null, ready = null;   // ready：GAS に練習の機能があるか（null はまだ分からない）
+  function byId(list, id) { return (list || []).filter(function (x) { return x.id === id; })[0] || null; }
+  function vars(shop, person) {
+    var v = {}, a = D.shops[shop] || {}, b = person && person.by && person.by[shop] || {};
+    Object.keys(a).forEach(function (k) { v[k] = a[k]; }); Object.keys(b).forEach(function (k) { v[k] = b[k]; });
+    return v;
+  }
+  function fill(t, v) { return String(t || '').replace(/\{(\w+)\}/g, function (m, k) { return v[k] === undefined ? m : v[k]; }); }
+  function shopOf(text) { return /docomo|ドコモ/i.test(text) ? 'docomo' : /au|uq/i.test(text) ? 'au' : /soft|ソフト|ワイモ|y!|ymobile|^sb$/i.test(text) ? 'sb' : ''; }
+  // きょうのお店：えらんだもの（その日のうち）→ きょうのシフト（ぼのぼのと話す で読んだ分）→ 名簿のキャリア
+  function defaultShop() {
+    var d = new Date(), key = d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), s = lsObj(SHOP_KEY);
+    if (s && s.day === key && D.shops[s.shop]) return s.shop;
+    var c = lsObj('siegChatCache'), got = '';
+    if (c && c.me === me) {
+      ((c.shift && c.shift.data) || []).forEach(function (x) { if (Number(x.year) === d.getFullYear() && Number(x.month) === d.getMonth() + 1 && x.startDay <= d.getDate() && d.getDate() <= x.endDay) got = got || shopOf(x.carrier || ''); });
+      if (c.staffShift && c.staffShift.days && c.staffShift.days[d.getDate()] && c.month === key.replace(/-\d+$/, '').replace(/-(\d)$/, '-0$1')) got = got || shopOf(c.staffShift.days[d.getDate()].carrier || '');
+    }
+    return got || shopOf(R.carrier(me)) || 'docomo';
+  }
+  var shop = '';
+  function setShop(s) { var d = new Date(); shop = s; lsSet(SHOP_KEY, JSON.stringify({ day: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(), shop: s })); }
+  function done() { var o = lsObj(DONE_KEY); return o && o.me === me && o.s ? o : { me: me, s: {} }; }
+
+  /* ── 場面えらび ── */
+  function paintList() {
+    var dn = done().s, sv = saved(), h = '';
+    h += '<div class="lead">ぼくが お客さん役を するよ。<br>どの場面を やってみる？<small>文字で話しかけると、お客さんが答えます。おわると、聞けなかったことと、直すところが出ます。</small></div>';
+    if (ready === false) h += '<div class="soon" role="status">いま 準備中だよ。もう少しだけ まってね。</div>';
+    if (sv) {
+      var ss = byId(D.scenes, sv.scene);
+      h += '<div class="resume"><b>とちゅうの練習が あるよ</b><br>' + esc(ss.title) + '<div><button type="button" class="btn main" id="cont">つづきから</button><button type="button" class="btn" id="drop">やめる</button></div></div>';
+    }
+    h += '<h2 class="sec" id="shopL">お店</h2><div class="shops" role="radiogroup" aria-labelledby="shopL">' + Object.keys(D.shops).map(function (k) {
+      return '<button type="button" role="radio" data-shop="' + k + '" aria-checked="' + (k === shop) + '" tabindex="' + (k === shop ? 0 : -1) + '">' + esc(D.shops[k].label).replace('・', '・<wbr>') + '</button>'; }).join('') + '</div>';
+    h += '<h2 class="sec">場面</h2><ul class="scenes">' + D.scenes.map(function (s) {
+      var x = dn[s.id];
+      return '<li><button type="button" class="sc" data-scene="' + s.id + '"' + (ready === false ? ' disabled' : '') + '><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[s.ic] || ICONS.voice) + '</svg></span><span><b>' + esc(s.title) + '</b>'
+        + (x ? '<small class="past">' + x.n + '回やったよ' + (x.total ? '（前回 聞けたこと ' + x.heard + '/' + x.total + '）' : '') + '</small>' : '<small>' + esc(s.sub) + '</small>') + '</span>' + CHEV + '</button></li>'; }).join('') + '</ul>';
+    h += '<ul class="note"><li>お客さまの名前や電話番号は書かないでください。書いた文は、AIに送られます。</li><li>練習の中身は、日報やランキングには出ません。</li><li>キーボードのマイクをおすと、声でも入れられます。</li></ul>';
+    $('list').innerHTML = h;
+    Array.prototype.forEach.call($('list').querySelectorAll('[data-shop]'), function (b, i, all) {
+      b.onclick = function () { setShop(b.dataset.shop); Array.prototype.forEach.call(all, function (x) { x.setAttribute('aria-checked', x === b); x.tabIndex = x === b ? 0 : -1; }); };
+      b.onkeydown = function (e) { var n = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!n) return; e.preventDefault(); var t = all[(i + n + all.length) % all.length]; t.click(); t.focus(); };
+    });
+    Array.prototype.forEach.call($('list').querySelectorAll('[data-scene]'), function (b) { b.onclick = function () { start(b.dataset.scene); }; });
+    if ($('cont')) $('cont').onclick = function () { resume(sv); };
+    if ($('drop')) $('drop').onclick = function () { lsSet(NOW_KEY, null); paintList(); };
+  }
+
+  /* ── 会話 ── */
+  // S.items … { k: 'look' 見るところ | 'nar' ようす | 'c' お客さん | 'me' 自分 | 'tip' ヒント, t, mood, told }。nar の raw は、AI にも渡す
+  var S = null, scene = null, person = null, V = {}, waiting = false;
+  function saved() {
+    var s = lsObj(NOW_KEY);
+    if (!s || s.me !== me || !s.items || Date.now() - s.at > 12 * 3600 * 1000) return null;
+    var sc = byId(D.scenes, s.scene);
+    return sc && byId(sc.people, s.person) && D.shops[s.shop] && s.items.some(function (x) { return x.k === 'me'; }) ? s : null;
+  }
+  function keep() { S.at = Date.now(); lsSet(NOW_KEY, JSON.stringify(S)); }
+  function setup() { scene = byId(D.scenes, S.scene); person = byId(scene.people, S.person); V = vars(S.shop, person); waiting = false; }
+  function turns() { return scene.turns || D.turns || 8; }
+  function said() { return S.items.filter(function (x) { return x.k === 'me'; }).length; }
+  function mood() { var m = person.mood || 3; S.items.forEach(function (x) { if (x.k === 'c' && x.mood) m = x.mood; }); return m; }
+  function told() { var t = []; S.items.forEach(function (x) { (x.told || []).forEach(function (n) { if (t.indexOf(n) < 0) t.push(n); }); }); return t; }
+
+  function start(id, who) {
+    var sc = byId(D.scenes, id), dn = done().s[id] || {}, ids = sc.people.map(function (p) { return p.id; });
+    var pid = who || ids[(ids.indexOf(dn.last) + 1) % ids.length], p = byId(sc.people, pid);
+    S = { me: me, scene: id, person: pid, shop: shop, items: [], tips: 0, end: '', at: 0 };
+    setup();
+    S.items.push({ k: 'look', t: scene.look });
+    if (dn.next) S.items.push({ k: 'tip', label: '前回のふりかえり', t: dn.next });
+    var open = fill(p.open, V);
+    if (sc.first === 'me') S.items.push({ k: 'nar', raw: open, t: open.replace(/^（|）$/g, '') + '。声をかけてみよう' });
+    else S.items.push({ k: 'nar', t: fill(p.nar, V) || 'お客さんが、来ました' }, { k: 'c', t: open, mood: p.mood });
+    lsSet(NOW_KEY, null);
+    show(true);
+  }
+  function resume(s) { S = s; setup(); show(true); }
+  function show(push) {
+    document.body.classList.add('talking');
+    $('list').hidden = true; $('cust').hidden = $('feed').hidden = $('cmp').hidden = false;
+    $('ttl').textContent = scene.title; $('backT').textContent = '場面'; $('txt').value = S.draft || '';
+    if (push && !(history.state && history.state.v === 'talk')) history.pushState({ v: 'talk' }, '');
+    $('feed').innerHTML = '';
+    S.items.forEach(function (x) { add(x, true); });
+    paintCust(); paintTools(); grow();
+    if (S.end) finish(true);
+    else {
+      areas(false);
+      var last = S.items[S.items.length - 1];
+      if (last.k === 'me') ask();   // 答えを待つあいだに閉じた：もう一度送る（同じ文なら、前の答えが返る）
+    }
+    fit(); bottom(true);
+    if (!S.end && matchMedia('(hover:hover) and (pointer:fine)').matches) $('txt').focus();
+  }
+  function showList() {
+    document.body.classList.remove('talking', 'kb', 'fin');
+    $('cust').hidden = $('feed').hidden = $('cmp').hidden = true; $('list').hidden = false;
+    $('ttl').textContent = '接客の練習'; $('backT').textContent = 'ポータル';
+    S = null; paintList(); window.scrollTo(0, 0);
+  }
+  $('back').onclick = function (e) { if (!S) return; e.preventDefault(); if (history.state && history.state.v === 'talk') history.back(); else showList(); };
+  window.addEventListener('popstate', function () { if (S && !(history.state && history.state.v === 'talk')) showList(); });
+
+  function paintCust(fresh) {
+    var m = mood(), t = told(), n = person.facts.length, left = turns() - said();
+    $('cust').innerHTML = '<span class="face">' + face(person, m, D.scenes.indexOf(scene) + scene.people.indexOf(person)) + '</span>'
+      + '<div><div class="n">' + esc(fill(person.label, V)) + '</div><div class="m">気持ち：<b>' + MOODS[m] + '</b></div>'
+      + (person.quiet ? '' : '<div class="m">聞けたこと<span class="dots" role="img" aria-label="' + n + 'つのうち ' + t.length + 'つ">' + person.facts.map(function (f, i) { return '<i class="' + (i < t.length ? 'on' : '') + (fresh && i >= t.length - fresh && i < t.length ? ' new' : '') + '"></i>'; }).join('') + '</span></div>') + '</div>'
+      + '<div class="left' + (left <= 2 ? ' few' : '') + '">のこり<b>' + Math.max(0, left) + '<small>回</small></b></div>'
+      + '<div class="goal"><b>めあて</b>' + esc(fill(scene.goal, V)) + '</div>';
+  }
+  function add(x, still) {
+    var e = document.createElement('div'), anim = still || reduce ? '' : ' in';
+    if (x.k === 'me') { e.className = 'mine' + anim; e.textContent = x.t; }
+    else if (x.k === 'c') { e.className = 'msg' + anim; e.textContent = x.t; }
+    else if (x.k === 'tip') { e.className = 'tip' + anim; e.innerHTML = '<b>' + esc(x.label || 'ヒント') + '</b>' + esc(x.t); }
+    else if (x.k === 'look') { e.className = 'look'; e.innerHTML = '<b>ふりかえりで 見るところ</b><ul>' + (x.t || []).map(function (t) { return '<li>' + esc(fill(t, V)) + '</li>'; }).join('') + '</ul>'; }
+    else { e.className = 'nar'; e.textContent = x.t; }
+    $('feed').appendChild(e);
+    var g = (x.told || []).map(function (n) { return person.facts[n - 1] && person.facts[n - 1].k; }).filter(Boolean);
+    if (g.length) { var s = document.createElement('div'); s.className = 'got' + anim; s.textContent = '聞けた：' + g.join('、'); $('feed').appendChild(s); }
+    return e;
+  }
+  function push(x) { S.items.push(x); add(x); keep(); bottom(); }
+  function bottom(now) { var f = $('feed'); requestAnimationFrame(function () { f.scrollTo({ top: f.scrollHeight, behavior: now || reduce ? 'auto' : 'smooth' }); }); }
+  function typing(on) {
+    var t = $('feed').querySelector(':scope > .typing'); if (t) t.remove();
+    if (on) { t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>'; t.setAttribute('aria-label', 'お客さんが 考えています'); $('feed').appendChild(t); bottom(); }
+  }
+  function areas(fin) { $('typeArea').hidden = !!fin; $('fin').hidden = !fin; document.body.classList.toggle('fin', !!fin); }
+  function paintTools() {
+    var h = scene.hints || [], left = h.length - (S.tips || 0);
+    $('tools').innerHTML = (left > 0 ? '<button type="button" class="chip" id="hint">ヒント</button>' : '')
+      + '<button type="button" class="chip" id="stop"' + (said() < 2 || waiting ? ' disabled' : '') + '>おわって ふりかえる</button>'
+      + (scene.link ? '<a class="chip" href="' + esc(scene.link.url) + '" target="_blank" rel="noopener">資料：' + esc(scene.link.label) + '</a>' : '');
+    if ($('hint')) $('hint').onclick = function () { S.tips = (S.tips || 0) + 1; push({ k: 'tip', t: fill(h[S.tips - 1], V) }); paintTools(); };
+    $('stop').onclick = function () { if (said() < 2 || waiting) return; S.end = 'stop'; S.draft = ''; keep(); finish(); };
+  }
+  function btnState() { $('send').disabled = waiting || !$('txt').value.trim(); if ($('stop')) $('stop').disabled = waiting || said() < 2; }
+  function grow() {
+    var t = $('txt'); t.style.height = 'auto'; t.style.height = Math.min(124, t.scrollHeight + 3) + 'px';
+    var n = t.value.length; $('cnt').hidden = n < 150; $('cnt').textContent = 'あと' + (200 - n) + '文字';
+    btnState();
+  }
+  $('txt').addEventListener('input', function () { S.draft = $('txt').value; grow(); });
+  $('txt').addEventListener('keydown', function (e) {   // パソコンは Enter で送る（変換中・Shift+Enter はのぞく）。スマホの Enter は改行
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229 || !matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+    e.preventDefault(); send();
+  });
+  // 送るボタンをおしてもキーボードを閉じない
+  $('send').addEventListener('pointerdown', function (e) { if (document.activeElement === $('txt')) e.preventDefault(); });
+  $('cmp').addEventListener('submit', function (e) { e.preventDefault(); send(); });
+  function send() {
+    var t = $('txt').value.replace(/\s+/g, ' ').trim();
+    if (!t || waiting || !S || S.end) return;
+    $('txt').value = ''; S.draft = ''; clearFail();
+    push({ k: 'me', t: t }); grow(); paintCust(); ask();
+  }
+  function body(mode) {
+    return { action: 'practice', who: me, mode: mode, v: D.v, scene: S.scene, person: S.person, shop: S.shop, end: S.end || '',   // 名前は who で送る（name だと、更新前の GAS が日報として記録してしまう）
+      log: S.items.filter(function (x) { return x.k === 'me' || x.k === 'c' || x.raw; }).map(function (x) { return x.k === 'me' ? { me: 1, t: x.t } : { t: x.raw || x.t, mood: x.mood || person.mood, told: x.told || [] }; }) };
+  }
+  function call(mode) {
+    return G.post(API, body(mode), { retry: true, attempts: 3, timeoutMs: 60000 }).then(function (r) {
+      if (r && r.ok) return r;
+      var err = new Error(r && r.error && !/^名前がありません/.test(r.error) ? r.error : 'いま 準備中だよ。もう少しだけ まってね');
+      err.over = r && r.over; err.old = r && r.old; throw err;
+    });
+  }
+  function ask() {
+    var mine = S; waiting = true; btnState(); typing(true);
+    call('talk').then(function (r) {
+      if (S !== mine) { // 会話を閉じたあとに届いた：続きから見られるように残す
+        var sv = lsObj(NOW_KEY); if (sv && sv.items && sv.scene === mine.scene && sv.items.length === mine.items.length && sv.at === mine.at) { sv.items.push({ k: 'c', t: r.say, mood: r.mood, told: r.told }); if (r.end !== 'talk') sv.end = r.end; lsSet(NOW_KEY, JSON.stringify(sv)); }
+        return;
+      }
+      waiting = false; typing(false);
+      if (r.end !== 'talk') S.end = r.end;
+      push({ k: 'c', t: r.say, mood: r.mood, told: r.told }); paintCust((r.told || []).length);
+      if (S.end) finish(); else { paintTools(); btnState(); }
+    }).catch(function (e) {
+      if (S !== mine) return;
+      waiting = false; typing(false); failed(e);
+    });
+  }
+  function clearFail() { var f = $('feed').querySelector('.fail'); if (f) f.remove(); }
+  function failed(e) {
+    clearFail();
+    var f = document.createElement('div'); f.className = 'fail'; f.setAttribute('role', 'alert');
+    f.innerHTML = esc(e.message) + '<div>' + (e.over || e.old ? '' : '<button type="button" class="btn main" data-a="again">もう一度送る</button>') + '<button type="button" class="btn" data-a="' + (e.old ? 'list' : 'edit') + '">' + (e.old ? '場面をえらぶ' : e.over ? 'ここで終わる' : '書き直す') + '</button></div>';
+    $('feed').appendChild(f); bottom();
+    f.onclick = function (ev) {
+      var a = ev.target.closest('[data-a]'); if (!a) return;
+      if (a.dataset.a === 'again') { f.remove(); ask(); return; }
+      if (a.dataset.a === 'list') { lsSet(NOW_KEY, null); $('back').click(); return; }
+      if (e.over) { f.remove(); S.end = 'stop'; keep(); finish(); return; }
+      f.remove(); var last = S.items.pop(); keep();   // 書き直す：さいごの自分の言葉を、入力欄にもどす
+      show(false); $('txt').value = last.t; S.draft = last.t; grow(); $('txt').focus();
+    };
+    btnState();
+  }
+
+  /* ── おわりと、ふりかえり ── */
+  function finish(still) {
+    $('txt').blur(); areas(true); paintCust();
+    var e = document.createElement('div'); e.className = 'endn' + (still || reduce ? '' : ' in'); e.textContent = ENDS[S.end] || ENDS.stop; $('feed').appendChild(e);
+    if (S.rev) { review(true); return; }
+    $('fin').innerHTML = '<button type="button" class="btn main" id="look">ふりかえりを見る</button>';
+    $('look').onclick = function () { review(); };
+    bottom(still);
+  }
+  function review(still) {
+    var t = told(), n = person.facts.length, un = 0, quiet = person.quiet, box = document.createElement('article');
+    box.className = 'rev' + (still || reduce ? '' : ' go'); box.setAttribute('aria-label', 'ふりかえり');
+    var li = person.facts.map(function (f, i) { return { on: t.indexOf(i + 1) >= 0, k: fill(f.k, V), v: fill(f.v, V) }; }).sort(function (a, b) { return b.on - a.on; });
+    box.innerHTML = '<section><h2>' + (quiet ? 'お客さんの 心の中' : '聞けたこと<em>' + t.length + '<small> / ' + n + '</small></em>') + '</h2><ul class="facts">'
+      + li.map(function (f) { return '<li class="' + (f.on ? '' : 'un') + '" style="--i:' + (f.on ? 0 : un++) + '"><b>' + esc(f.k) + '</b>' + esc(f.v) + '</li>'; }).join('') + '</ul></section><div class="ai"></div>';
+    $('feed').appendChild(box);
+    $('fin').innerHTML = '<button type="button" class="btn" data-n="again">もう一回</button><button type="button" class="btn main" data-n="next">べつのお客さんで やる</button>';
+    $('fin').onclick = function (ev) {
+      var b = ev.target.closest('[data-n]'); if (!b) return;
+      var id = S.scene, p = S.person, a = b.dataset.n; $('fin').onclick = null; shop = S.shop; lsSet(NOW_KEY, null);
+      var ids = scene.people.map(function (x) { return x.id; });
+      start(id, a === 'again' ? p : ids[(ids.indexOf(p) + 1) % ids.length]);
+    };
+    if (!still) requestAnimationFrame(function () { var f = $('feed'); f.scrollTo({ top: box.offsetTop - f.offsetTop - 12, behavior: reduce ? 'auto' : 'smooth' }); });
+    var ai = box.querySelector('.ai');
+    if (S.rev) { ai.innerHTML = revHtml(S.rev); bottom(true); return; }
+    remember(t.length, quiet ? 0 : n, null);
+    askReview(ai);
+  }
+  function askReview(ai) {
+    var mine = S;
+    if (said() < 2) { ai.innerHTML = '<section>やりとりが短かったので、ふりかえりはここまで。もう少し話しかけてみてね。</section>'; return; }
+    ai.innerHTML = '<section class="wait" role="status"><span class="typing"><i></i><i></i><i></i></span>良かったところと 直すところを 書いているよ</section>';
+    call('review').then(function (r) {
+      if (S !== mine) return;
+      S.rev = { good: r.good || [], fix: r.fix || {}, next: r.next || '' }; keep();
+      ai.innerHTML = revHtml(S.rev);
+      remember(null, null, S.rev);
+    }).catch(function (e) {
+      if (S !== mine) return;
+      ai.innerHTML = '<section role="alert">' + esc(e.message) + (e.over || e.old ? '' : '<br><button type="button" class="btn" style="margin-top:9px">もう一度 書いてもらう</button>') + '</section>';
+      var b = ai.querySelector('button'); if (b) b.onclick = function () { askReview(ai); };
+    });
+  }
+  function revHtml(r) {
+    var h = '', q = function (t, c) { return t ? '<span class="q ' + (c || '') + '">' + esc(t) + '</span>' : ''; };
+    if (r.good.length) h += '<section><h2>良かったところ</h2>' + r.good.map(function (g) { return q(g.quote) + '<p>' + esc(g.why) + '</p>'; }).join('') + '</section>';
+    if (r.fix && (r.fix.why || r.fix.say)) h += '<section><h2>ここを直すと、もっといい</h2>' + q(r.fix.quote) + (r.fix.why ? '<p>' + esc(r.fix.why) + '</p>' : '') + (r.fix.say ? '<span class="lab">たとえば、こう言ってみよう</span>' + q(r.fix.say, 'to') : '') + '</section>';
+    if (r.next) h += '<section><h2>次の接客で やること</h2><p class="nx">' + esc(r.next) + '</p></section>';
+    return h;
+  }
+  // 場面ごとの前回（回数・聞けた数・次にやること）。次に同じ場面をはじめたときに出す
+  function remember(heard, total, rev) {
+    var o = done(), x = o.s[S.scene] || { n: 0 };
+    if (rev) x.next = rev.next || (rev.fix && rev.fix.why) || '';
+    else { x.n++; x.heard = heard; x.total = total; x.last = S.person; }
+    o.s[S.scene] = x; lsSet(DONE_KEY, JSON.stringify(o));
+  }
+
+  /* ── キーボードが出たときの高さ ── */
+  var vv = window.visualViewport;
+  function fit() {
+    if (!S) return;
+    var h = vv ? vv.height : window.innerHeight, st = document.documentElement.style;
+    st.setProperty('--vh', Math.round(h) + 'px'); st.setProperty('--vt', Math.round(vv ? vv.offsetTop : 0) + 'px');
+    var kb = document.activeElement === $('txt') && h < 520; if (kb !== document.body.classList.contains('kb')) { document.body.classList.toggle('kb', kb); bottom(true); }
+  }
+  if (vv) { vv.addEventListener('resize', function () { fit(); if (S && document.activeElement === $('txt')) bottom(true); }); vv.addEventListener('scroll', fit); }
+  window.addEventListener('resize', fit);
+  $('txt').addEventListener('focus', function () { setTimeout(fit, 50); }); $('txt').addEventListener('blur', function () { setTimeout(fit, 50); });
+
+  /* ── はじめ ── */
+  function boot() {
+    $('list').innerHTML = '<div class="lead">ちょっと まってね、場面を 読んでいるよ…</div>';
+    fetch('practice.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+      D = d; shop = defaultShop();
+      var q = (location.search.match(/[?&]scene=([\w-]+)/) || [])[1], sv = saved();
+      if (sv && history.state && history.state.v === 'talk') { shop = sv.shop; resume(sv); }
+      else { if (history.state) history.replaceState(null, ''); paintList(); if (q && !sv && byId(D.scenes, q)) start(q); }
+      // GAS に練習の機能が入っているか（貼り替える前は「準備中」）
+      G.get(API).then(function (r) { ready = !!(r && r.practice); if (!S) paintList(); }).catch(function () {});
+    }).catch(function () {
+      $('list').innerHTML = '<div class="soon" role="alert">場面を 読めなかったよ。電波の よいところで、もう一度 ひらいてね。</div><button type="button" class="btn main" id="re">もう一度 読む</button>';
+      $('re').onclick = boot;
+    });
+  }
+  boot();
+  window.siegPractice = { state: function () { return S; } };   // 確認用（テストから見る）
+})();
+</script>
+</body>
+</html>

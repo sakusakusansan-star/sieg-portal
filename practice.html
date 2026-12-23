@@ -128,6 +128,13 @@ body.kb .left b{font-size:20px}
 .look ul{list-style:none;display:flex;flex-direction:column;gap:3px}
 .look li{padding-left:1.3em;text-indent:-1.3em;word-break:auto-phrase}
 .look li::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.68em;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--ink2)}
+.chk{list-style:none;display:flex;flex-direction:column;gap:6px}
+.chk li{display:grid;grid-template-columns:24px 1fr;gap:9px;align-items:start;word-break:auto-phrase;color:var(--ink2)}
+.chk li.ok{color:var(--ink)}
+.chk i{width:24px;height:24px;border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--line);display:grid;place-items:center}
+.chk .ok i{background:var(--ok);color:var(--bub);box-shadow:none}
+.chk svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .endn{align-self:center;text-align:center;font-size:14.5px;font-weight:900;line-height:1.6;padding:6px 0}
 .fail{align-self:stretch;background:var(--sunbg);border-radius:16px;padding:12px 15px;font-size:14px;line-height:1.65}
 .fail div{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
@@ -335,7 +342,7 @@ body.kb .cmp{padding-bottom:8px}
     var pid = who || ids[(ids.indexOf(dn.last) + 1) % ids.length], p = byId(sc.people, pid);
     S = { me: me, scene: id, person: pid, shop: shop, items: [], tips: 0, end: '', at: 0 };
     setup();
-    S.items.push({ k: 'look', t: scene.look });
+    S.items.push({ k: 'look', t: p.look || scene.look });
     if (dn.next) S.items.push({ k: 'tip', label: '前回のふりかえり', t: dn.next });
     var open = fill(p.open, V);
     if (sc.first === 'me') S.items.push({ k: 'nar', raw: open, t: open.replace(/^（|）$/g, '') + '。声をかけてみよう' });
@@ -504,7 +511,7 @@ body.kb .cmp{padding-bottom:8px}
     ai.innerHTML = '<section class="wait" role="status"><span class="typing"><i></i><i></i><i></i></span>良かったところと 直すところを 書いているよ</section>';
     call('review').then(function (r) {
       if (S !== mine) return;
-      S.rev = { good: r.good || [], fix: r.fix || {}, next: r.next || '' }; keep();
+      S.rev = { good: r.good || [], fix: r.fix || {}, next: r.next || '', checks: r.checks || null }; keep();
       ai.innerHTML = revHtml(S.rev);
       remember(null, null, S.rev);
     }).catch(function (e) {
@@ -514,7 +521,10 @@ body.kb .cmp{padding-bottom:8px}
     });
   }
   function revHtml(r) {
-    var h = '', q = function (t, c) { return t ? '<span class="q ' + (c || '') + '">' + esc(t) + '</span>' : ''; };
+    var h = '', look = person.look || scene.look || [], q = function (t, c) { return t ? '<span class="q ' + (c || '') + '">' + esc(t) + '</span>' : ''; };
+    if (r.checks && look.length) h += '<section><h2>見るところ<em>' + r.checks.length + '<small> / ' + look.length + '</small></em></h2><ul class="chk">' + look.map(function (t, i) {
+      var ok = r.checks.indexOf(i + 1) >= 0;
+      return '<li class="' + (ok ? 'ok' : '') + '"><i>' + (ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' : '') + '</i><span>' + esc(fill(t, V)) + '<span class="sr">' + (ok ? '：できた' : '：まだ') + '</span></span></li>'; }).join('') + '</ul></section>';
     if (r.good.length) h += '<section><h2>良かったところ</h2>' + r.good.map(function (g) { return q(g.quote) + '<p>' + esc(g.why) + '</p>'; }).join('') + '</section>';
     if (r.fix && (r.fix.why || r.fix.say)) h += '<section><h2>ここを直すと、もっといい</h2>' + q(r.fix.quote) + (r.fix.why ? '<p>' + esc(r.fix.why) + '</p>' : '') + (r.fix.say ? '<span class="lab">たとえば、こう言ってみよう</span>' + q(r.fix.say, 'to') : '') + '</section>';
     if (r.next) h += '<section><h2>次の接客で やること</h2><p class="nx">' + esc(r.next) + '</p></section>';

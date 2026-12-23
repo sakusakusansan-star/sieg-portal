@@ -401,8 +401,13 @@ body.kb .cmp{padding-bottom:8px}
   function push(x) { S.items.push(x); add(x); keep(); bottom(); }
   function bottom(now) { var f = $('feed'); requestAnimationFrame(function () { f.scrollTo({ top: f.scrollHeight, behavior: now || reduce ? 'auto' : 'smooth' }); }); }
   function typing(on) {
-    var t = $('feed').querySelector(':scope > .typing'); if (t) t.remove();
+    var t = $('feed').querySelector(':scope > .typing'), w = $('feed').querySelector(':scope > .busy'); if (t) t.remove(); if (w) w.remove();
     if (on) { t = document.createElement('div'); t.className = 'typing'; t.innerHTML = '<i></i><i></i><i></i>'; t.setAttribute('aria-label', 'お客さんが 考えています'); $('feed').appendChild(t); bottom(); }
+  }
+  var BUSY = 'AIが こみ合っているよ。じゅんばんを 待っているから、このまま 少し待ってね';
+  function busy() {
+    if ($('feed').querySelector(':scope > .busy')) return;
+    var e = document.createElement('div'); e.className = 'nar busy' + (reduce ? '' : ' in'); e.setAttribute('role', 'status'); e.textContent = BUSY; $('feed').appendChild(e); bottom();
   }
   function areas(fin) { $('typeArea').hidden = !!fin; $('fin').hidden = !fin; document.body.classList.toggle('fin', !!fin); }
   function paintTools() {
@@ -437,16 +442,26 @@ body.kb .cmp{padding-bottom:8px}
     return { action: 'practice', who: me, mode: mode, v: D.v, scene: S.scene, person: S.person, shop: S.shop, end: S.end || '',   // 名前は who で送る（name だと、更新前の GAS が日報として記録してしまう）
       log: S.items.filter(function (x) { return x.k === 'me' || x.k === 'c' || x.raw; }).map(function (x) { return x.k === 'me' ? { me: 1, t: x.t } : { t: x.raw || x.t, mood: x.mood || person.mood, told: x.told || [] }; }) };
   }
-  function call(mode) {
+  // AI がこみ合っているとき（1分に使える回数が決まっている）は、少し待って自動で送り直す。wait(true) で待っていることを知らせる
+  var BUSY_WAIT = [8000, 16000, 26000];
+  function call(mode, wait, tries) {
+    var mine = S; tries = tries || 0;
     return G.post(API, body(mode), { retry: true, attempts: 3, timeoutMs: 60000 }).then(function (r) {
       if (r && r.ok) return r;
+      if (r && r.busy && tries < BUSY_WAIT.length && S === mine) {
+        wait(true);
+        return new Promise(function (ok) { setTimeout(ok, BUSY_WAIT[tries]); }).then(function () {
+          if (S !== mine) throw new Error('閉じた');   // 待っているあいだに会話を閉じた：続きを開いたときに、また送る
+          return call(mode, wait, tries + 1);
+        });
+      }
       var err = new Error(r && r.error && !/^名前がありません/.test(r.error) ? r.error : 'いま 準備中だよ。もう少しだけ まってね');
       err.over = r && r.over; err.old = r && r.old; throw err;
     });
   }
   function ask() {
     var mine = S; waiting = true; btnState(); typing(true);
-    call('talk').then(function (r) {
+    call('talk', busy).then(function (r) {
       if (S !== mine) { // 会話を閉じたあとに届いた：続きから見られるように残す
         var sv = lsObj(NOW_KEY); if (sv && sv.items && sv.scene === mine.scene && sv.items.length === mine.items.length && sv.at === mine.at) { sv.items.push({ k: 'c', t: r.say, mood: r.mood, told: r.told }); if (r.end !== 'talk') sv.end = r.end; lsSet(NOW_KEY, JSON.stringify(sv)); }
         return;
@@ -510,7 +525,7 @@ body.kb .cmp{padding-bottom:8px}
     var mine = S;
     if (said() < 2) { ai.innerHTML = '<section>やりとりが短かったので、ふりかえりはここまで。もう少し話しかけてみてね。</section>'; return; }
     ai.innerHTML = '<section class="wait" role="status"><span class="typing"><i></i><i></i><i></i></span>良かったところと 直すところを 書いているよ</section>';
-    call('review').then(function (r) {
+    call('review', function () { var w = ai.querySelector('.wait'); if (w) w.lastChild.textContent = BUSY; }).then(function (r) {
       if (S !== mine) return;
       S.rev = { good: r.good || [], fix: r.fix || {}, next: r.next || '', checks: r.checks || null }; keep();
       ai.innerHTML = revHtml(S.rev);
@@ -526,7 +541,8 @@ body.kb .cmp{padding-bottom:8px}
     if (r.checks && look.length) h += '<section><h2>見るところ<em>' + r.checks.length + '<small> / ' + look.length + '</small></em></h2><ul class="chk">' + look.map(function (t, i) {
       var ok = r.checks.indexOf(i + 1) >= 0;
       return '<li class="' + (ok ? 'ok' : '') + '"><i>' + (ok ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>' : '') + '</i><span>' + esc(fill(t, V)) + '<span class="sr">' + (ok ? '：できた' : '：まだ') + '</span></span></li>'; }).join('') + '</ul></section>';
-    if (r.good.length) h += '<section><h2>良かったところ</h2>' + r.good.map(function (g) { return q(g.quote) + '<p>' + esc(g.why) + '</p>'; }).join('') + '</section>';
+    var good = r.good.filter(function (g) { return g.quote; });   // 本人の言葉が付いているものだけ（根拠のないほめ言葉は出さない）
+    if (good.length) h += '<section><h2>良かったところ</h2>' + good.map(function (g) { return q(g.quote) + '<p>' + esc(g.why) + '</p>'; }).join('') + '</section>';
     if (r.fix && (r.fix.why || r.fix.say)) h += '<section><h2>ここを直すと、もっといい</h2>' + q(r.fix.quote) + (r.fix.why ? '<p>' + esc(r.fix.why) + '</p>' : '') + (r.fix.say ? '<span class="lab">たとえば、こう言ってみよう</span>' + q(r.fix.say, 'to') : '') + '</section>';
     if (r.next) h += '<section><h2>次の接客で やること</h2><p class="nx">' + esc(r.next) + '</p></section>';
     return h;

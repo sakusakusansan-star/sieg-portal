@@ -30,7 +30,7 @@
 /* ═════ 配色・角丸などの基本値 ═════ */
 :root{
   --bg:#EFF1F4; --surface:#FFF; --sunk:#F4F6F8;
-  --ink:#0E1A2C; --ink2:#3E4A5B; --mute:#79828F; --faint:#A6AEBA;
+  --ink:#0E1A2C; --ink2:#3E4A5B; --mute:#626C7A; --faint:#A6AEBA;
   --hair:#E3E6EA; --hair2:#ECEEF1;
   --amber:#A06400; --amber-tint:#FAF0DF;
   --red:#AE2B24;   --red-tint:#F9EAE8;
@@ -114,7 +114,7 @@ button{font-family:inherit;border:none;background:none;color:inherit;cursor:poin
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 .head{padding:2px 5px 16px}
-.head .d{font-size:11.5px;color:var(--faint);font-variant-numeric:tabular-nums;letter-spacing:.05em}
+.head .d{font-size:11.5px;color:var(--mute);font-variant-numeric:tabular-nums;letter-spacing:.05em}
 .head h2{font-size:21px;font-weight:800;margin-top:5px;line-height:1.42;text-wrap:pretty}
 /* あいさつ：時間帯で色が変わるカード（朝・昼・夜は data-tod） */
 #v-home .head{margin:0 0 16px;padding:18px 74px 20px 18px;border-radius:22px;background:var(--hero);box-shadow:var(--lift)}
@@ -166,7 +166,9 @@ button{font-family:inherit;border:none;background:none;color:inherit;cursor:poin
 .score .v{margin-top:5px;font-family:var(--num);font-weight:700;font-size:40px;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .score .v small{font-family:"Hiragino Kaku Gothic ProN",system-ui,sans-serif;font-size:12.5px;font-weight:800;margin-left:2px;color:rgba(255,255,255,.8)}
 .score .s{margin-top:5px;font-size:11.5px;font-weight:800;color:#A9D7BC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.score .v.long{font-size:32px}
+/* 3つとも同じ大きさに。けたが多いときは3つそろえて小さくする（下の「ランク」「○人中」の高さもそろう） */
+.score.long .v{font-size:min(36px,9vw)}
+.score.longer .v{font-size:min(30px,7.6vw)}
 .score .v{overflow:hidden;text-overflow:clip}
 .score.wait .v{opacity:.35}
 /* 月に1回のもの・見るもの：カードにせず、行で並べる */
@@ -254,7 +256,7 @@ button{font-family:inherit;border:none;background:none;color:inherit;cursor:poin
 /* きょうやること（その人がやることだけ。済んだものにはチェック） */
 .todo{background:var(--surface);border-radius:var(--r);box-shadow:var(--lift);border:1px solid var(--hair2);margin:-4px 0 14px;overflow:hidden}
 .todo h3{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:var(--mute);letter-spacing:.06em;padding:12px 16px 4px}
-.todo h3 em{font-style:normal;font-weight:800;color:var(--faint);letter-spacing:0}
+.todo h3 em{font-style:normal;font-weight:800;color:var(--mute);letter-spacing:0}
 .todo a{display:flex;align-items:center;gap:11px;padding:10px 16px 11px;font-size:14px;font-weight:800;position:relative}
 .todo a+a::before{content:"";position:absolute;left:47px;right:0;top:0;height:1px;background:var(--hair2)}
 .todo a:active{background:var(--sunk)}
@@ -301,7 +303,7 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
 /* ═════ お知らせ（掲示板） ═════ */
 .notice{background:var(--surface);border-radius:var(--r);box-shadow:var(--lift);
   overflow:hidden;margin-bottom:24px;position:relative}
-.notice::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--amber);z-index:1}
+.notice.has-new::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--amber);z-index:1}
 .nt{position:relative}
 .nt+.nt::before{content:"";position:absolute;left:19px;right:0;top:0;height:1px;background:var(--hair2)}
 .nt>button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
@@ -312,7 +314,7 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
 .nt .ntx b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14.5px;font-weight:800;letter-spacing:.02em;
   line-height:1.45;overflow:hidden;overflow-wrap:anywhere}   /* 題名は2行まで。開くと全部 */
 .nt[open] .ntx b{-webkit-line-clamp:none}
-.nt .ntx small{display:block;font-size:11.5px;color:var(--faint);margin-top:3px;
+.nt .ntx small{display:block;font-size:11.5px;color:var(--mute);margin-top:3px;
   font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nt.read .ntx b{font-weight:700;color:var(--ink2)}
 .nt .tag{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;flex:none;
@@ -328,12 +330,12 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
 .nt .wrap>div{overflow:hidden}
 .nt .body{padding:0 17px 17px 19px}
 .nt .body p{font-size:13.5px;line-height:1.85;color:var(--ink2);text-wrap:pretty;white-space:pre-wrap}
-.nt .body .by{font-size:11.5px;color:var(--faint);margin-top:9px}
+.nt .body .by{font-size:11.5px;color:var(--mute);margin-top:9px}
 .more{display:flex;align-items:center;justify-content:space-between;width:100%;
   padding:14px 17px 14px 19px;border-top:1px solid var(--hair2);
   font-size:13px;font-weight:700;color:var(--ink2);background:var(--sunk)}
 .more:active{opacity:.55}
-.more em{color:var(--faint);font-size:12px;font-weight:600;font-style:normal}
+.more em{color:var(--mute);font-size:12px;font-weight:600;font-style:normal}
 .more.go{color:var(--amber)}
 
 /* ═════ 一覧の行 ═════ */
@@ -363,13 +365,14 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
 .empty{padding:34px 18px;text-align:center;color:var(--mute);font-size:13px;line-height:1.9}
 .hint{font-size:12px;color:var(--mute);line-height:1.85;text-align:center;padding:22px 14px 4px}
 .hint b{color:var(--ink2);font-weight:700}
-.foot{text-align:center;font-size:10px;color:var(--faint);letter-spacing:.26em;
-  padding:18px 0 10px;opacity:.6}
+.foot{text-align:center;font-size:10px;color:var(--mute);letter-spacing:.26em;
+  padding:18px 0 10px}
 
 /* ホーム画面に追加（Android / PC Chrome だけ出る） */
 .install{display:none;width:100%;align-items:center;gap:13px;background:var(--surface);
   border-radius:var(--r);box-shadow:var(--lift);padding:15px 17px;margin-bottom:12px;text-align:left}
 .install.show{display:flex}
+.install.show + .hint{display:none}   /* 同じ案内を2回出さない */
 .install i{width:40px;height:40px;border-radius:13px;background:var(--amber-tint);color:var(--amber);
   display:grid;place-items:center;font-style:normal;font-size:20px;font-weight:800;flex:none}
 
@@ -381,7 +384,7 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
   display:grid;grid-template-columns:repeat(4,1fr);
   padding:9px 0 calc(10px + env(safe-area-inset-bottom))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:4px;
-  font-size:10px;font-weight:800;color:var(--faint);position:relative;padding:2px 0;
+  font-size:10px;font-weight:800;color:var(--mute);position:relative;padding:2px 0;
   letter-spacing:.05em;transition:color .18s}
 .tab svg{width:22px;height:22px;stroke:currentColor;stroke-width:1.7;fill:none;
   stroke-linecap:round;stroke-linejoin:round;transition:stroke-width .18s,transform .18s}
@@ -390,6 +393,7 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
 .tab .n{position:absolute;top:-2px;left:calc(50% + 6px);background:var(--amber);color:#fff;
   font-size:9px;font-weight:800;min-width:15px;height:15px;border-radius:999px;
   display:grid;place-items:center;padding:0 4px}
+@media (prefers-color-scheme:dark){.tab .n,.nt .cd:not(.past){color:#0C1015}}   /* 暗い画面では地が明るい色になるので、文字は黒 */
 
 /* ═════ 下から出るシート ═════ */
 /* 画面いっぱいの覆い。高さはJSで実寸を入れるので、
@@ -1005,13 +1009,13 @@ function scoreHtml(me){
   var g = myGain(), pw = findTool('power');
   if (!g && !HOME.loading) return '';
   var people = R.forTool('power').length;
-  var cell = function(k, v, unit, sub){ return '<div><div class="k">' + k + '</div><div class="v' + (String(v).length >= 5 ? ' long' : '') + '">' + v + (unit ? '<small>' + unit + '</small>' : '') + '</div><div class="s">' + (sub || '&nbsp;') + '</div></div>'; };
+  var len = 0, cell = function(k, v, unit, sub){ len = Math.max(len, String(v).length); return '<div><div class="k">' + k + '</div><div class="v">' + v + (unit ? '<small>' + unit + '</small>' : '') + '</div><div class="s">' + (sub || '&nbsp;') + '</div></div>'; };
   var cells = g
     ? cell('今月の獲得', g.total, '件', '')
       + (g.inPower ? cell('戦闘力', fmtN(g.power), '', 'ランク ' + esc(g.rank)) + cell('順位', g.power ? g.pos : '-', g.power ? '位' : '', people + '人中') : '')
     : cell('今月の獲得', '-', '', '') + cell('戦闘力', '-', '', '') + cell('順位', '-', '', '');
   var href = pw && usable(pw, me) ? pw.url : '#';
-  return '<a class="score' + (g ? '' : ' wait') + '" href="' + esc(href) + '"' + (pw && usable(pw, me) ? ' data-tool="power"' : '') + ' aria-label="今月の数字">' + cells + '</a>';
+  return '<a class="score' + (g ? '' : ' wait') + (len > 5 ? ' longer' : len > 4 ? ' long' : '') + '" href="' + esc(href) + '"' + (pw && usable(pw, me) ? ' data-tool="power"' : '') + ' aria-label="今月の数字">' + cells + '</a>';
 }
 /* 行の右に出す、ひとこと */
 function rowState(id){
@@ -1164,6 +1168,10 @@ function noticeRow(n, unread){
 }
 /* 掲示板に投稿できる人か（名簿の「掲示板への投稿」）。名前をまだ選んでいない端末では、できるものとして出す */
 function canPost(){ var me = getStaff(); return !me || R.forTool('notice').indexOf(me) >= 0; }
+/* 左のオレンジの線は、まだ読んでいないものがある箱だけ */
+function paintNewLine(){
+  Array.prototype.forEach.call(document.querySelectorAll('.notice'), function(el){ el.classList.toggle('has-new', !!el.querySelector('.u')); });
+}
 function paintNotices(){
   var r = readSet();
   var unread = NOTICES.filter(function(n){ return !r.has(n.id); }).length;
@@ -1195,6 +1203,8 @@ function paintNotices(){
         : '<div class="empty">現在お知らせはありません。' + (canPost() ? '<br>投稿するとここに残ります。' : '') + '</div>')
     + (canPost() ? '<a class="more go" href="' + esc(NOTICE_POST) + '">掲示板に投稿する<em>›</em></a>' : '');
 
+  paintNewLine();
+
   Array.prototype.forEach.call(document.querySelectorAll('.nt > button'), function(btn){
     btn.addEventListener('click', function(){
       var nt = btn.parentElement, open = nt.hasAttribute('open');
@@ -1211,6 +1221,7 @@ function paintNotices(){
         el.classList.add('read');
         var d = el.querySelector('.u'); if (d) d.remove();
       });
+      paintNewLine();
     });
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function(el){

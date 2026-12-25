@@ -9,7 +9,7 @@
     --amber2: var(--sg-amber);
     --text: var(--sg-ink);
     --muted: var(--sg-mute);
-    --muted2: var(--sg-faint);
+    --muted2: var(--sg-mute);   /* 読む文字は薄くしすぎない。矢印などの飾りだけ --sg-faint */
     --ink: var(--sg-on-primary);
     --green: var(--sg-green);
     --red: var(--sg-red);
@@ -90,7 +90,7 @@ h1 { font-size: 23px; font-weight: 800; letter-spacing: .5px; margin-top: 6px; }
 .doc-icon { font-size: 21px; line-height: 1; color: var(--sg-blue, #294780); }
 .doc-name { font-size: 16px; font-weight: 700; }
 .doc-desc { font-size: 11px; color: var(--muted); margin-top: 3px; }
-.doc-arrow { text-align: right; color: var(--muted2); font-size: 18px; }
+.doc-arrow { text-align: right; color: var(--sg-faint); font-size: 18px; }
 .doc-tag {
   display: inline-block;
   font-size: 9px;
@@ -212,7 +212,7 @@ h1 { font-size: 23px; font-weight: 800; letter-spacing: .5px; margin-top: 6px; }
   letter-spacing: 1px;
   margin-top: 2px;
 }
-.dial-seq .arw { color: var(--muted2); font-weight: 400; }
+.dial-seq .arw { color: var(--sg-faint); font-weight: 400; }
 .dial-seq .after { font-family: var(--sg-font); font-size: 11px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
 .dial.none { border-style: dashed; }
 .dial.none .dial-seq { font-family: var(--sg-font); font-size: 13px; color: var(--muted); letter-spacing: 0; }
@@ -494,7 +494,7 @@ h1 { font-size: 23px; font-weight: 800; letter-spacing: .5px; margin-top: 6px; }
 /* ═══ 料金改定のカード ═══ */
 .news-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
 .news-summary { width: 100%; text-align: left; background: none; border: 0; padding: 16px; cursor: pointer; font: inherit; color: inherit; display: block; position: relative; }
-.news-summary::after { content: '›'; position: absolute; right: 16px; top: 14px; font-size: 20px; color: var(--muted2); transition: transform .15s ease; }
+.news-summary::after { content: '›'; position: absolute; right: 16px; top: 14px; font-size: 20px; color: var(--sg-faint); transition: transform .15s ease; }
 .news-card.open .news-summary::after { transform: rotate(90deg); }
 .news-summary:focus-visible { outline: 2px solid var(--sg-primary); outline-offset: -2px; border-radius: 14px; }
 .news-date { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--sg-blue-tint); color: var(--sg-blue); margin-bottom: 10px; font-variant-numeric: tabular-nums; }
@@ -507,7 +507,7 @@ h1 { font-size: 23px; font-weight: 800; letter-spacing: .5px; margin-top: 6px; }
 .news-body { display: block; font-size: 14px; line-height: 1.7; color: var(--text); }
 .news-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .tag { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 6px; background: var(--sg-sunk); color: var(--text); }
-.tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, var(--muted2)); }
+.tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, var(--sg-faint)); }
 .tag.docomo { --dot: var(--sg-docomo); }
 .tag.softbank { --dot: var(--sg-softbank); }
 .tag.au { --dot: var(--sg-au); }

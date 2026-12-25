@@ -73,7 +73,7 @@ button{font-family:inherit;border:none;background:none;color:inherit;cursor:poin
 :focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
-.app{max-width:440px;margin:0 auto;min-height:100vh;min-height:100svh;
+.app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100svh;
   padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 .pad{padding:0 15px}
 
@@ -242,16 +242,16 @@ button{font-family:inherit;border:none;background:none;color:inherit;cursor:poin
 /* 年末の「あなたの○年」の入口（12/20〜1/15。×で閉じるか一度開いたら、その年は出さない） */
 .w-box{position:relative;margin:-4px 0 14px}
 .w-box[hidden]{display:none}
-.w-x{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;border-radius:50%;background:rgba(0,0,0,.18);color:#fff;font-size:15px;line-height:1;cursor:pointer}
-.wrapped{display:flex;align-items:center;gap:12px;margin:0;padding:13px 44px 13px 15px;border-radius:var(--r);color:#fff;
-  background:linear-gradient(135deg,#4F46E5,#7C3AED 55%,#DB2777);box-shadow:var(--lift)}
+.w-x{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--mute);font-size:15px;line-height:1;cursor:pointer}
+.wrapped{display:flex;align-items:center;gap:12px;margin:0;padding:13px 44px 13px 15px;border-radius:var(--r);color:var(--ink);
+  background:var(--surface);border:1px solid var(--hair2);box-shadow:var(--lift)}
 .wrapped[hidden]{display:none}
-.wrapped .w-ic{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
-.wrapped .w-ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrapped .w-ic{width:40px;height:40px;border-radius:13px;background:var(--blue-tint);display:grid;place-items:center;flex:none}
+.wrapped .w-ic svg{width:22px;height:22px;fill:none;stroke:var(--blue);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .wrapped .w-tx{flex:1;min-width:0}
 .wrapped b{display:block;font-size:15.5px;font-weight:900}
-.wrapped small{display:block;font-size:12px;font-weight:700;opacity:.88;margin-top:2px}
-.wrapped .w-go{font-size:22px;opacity:.8}
+.wrapped small{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-top:2px}
+.wrapped .w-go{font-size:22px;color:var(--faint)}
 .wrapped:active{transform:scale(.98)}
 /* きょうやること（その人がやることだけ。済んだものにはチェック） */
 .todo{background:var(--surface);border-radius:var(--r);box-shadow:var(--lift);border:1px solid var(--hair2);margin:-4px 0 14px;overflow:hidden}
@@ -377,7 +377,7 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
   display:grid;place-items:center;font-style:normal;font-size:20px;font-weight:800;flex:none}
 
 /* ═════ 下のタブ ═════ */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:440px;margin:0 auto;
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:560px;margin:0 auto;
   background:color-mix(in srgb,var(--surface) 88%,transparent);
   -webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);
   border-top:1px solid var(--hair);
@@ -403,7 +403,7 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
   background:rgba(8,13,21,.4);
   opacity:0;pointer-events:none;transition:opacity .22s}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{width:100%;max-width:440px;
+.sheet{width:100%;max-width:560px;
   background:var(--surface);border-radius:24px 24px 0 0;
   padding:8px 0 calc(16px + env(safe-area-inset-bottom));
   transform:translateY(101%);transition:transform .3s cubic-bezier(.32,.72,0,1);

@@ -18,7 +18,7 @@
   /* ───────── このページだけの配色（sieg-theme.css は触らない） ───────── */
   .app {
     --t-bg: #EEF1F5; --t-card: #FFFFFF; --t-sunk: #F3F5F9;
-    --t-ink: #0B1522; --t-ink2: #39485A; --t-mute: #6B7787; --t-faint: #9AA4B2;
+    --t-ink: #0B1522; --t-ink2: #39485A; --t-mute: #5F6B7B; --t-faint: #9AA4B2;
     --t-hair: #E2E7ED; --t-hair2: #EDF0F4;
     --t-navy1: #101C2E; --t-navy2: #25415F;
     --t-accent: #2B6CB0; --t-green: #177A4C; --t-red: #B3312A; --t-gold: #A9791F;
@@ -149,8 +149,10 @@
   .lrow .t .fl { margin-left: 6px; }
   .scard .brow.fw { grid-template-columns: 6.6em 1fr 6.2em; }
   .vtabs { display: grid; max-width: 560px; grid-template-columns: repeat(6, 1fr); gap: 3px; padding: 3px; position: sticky; top: 6px; z-index: 6;
-    background: color-mix(in srgb, var(--t-sunk) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    border: 1px solid var(--t-hair); border-radius: var(--t-r-sm); box-shadow: var(--t-lift); }
+    background: var(--t-sunk);
+    border: 1px solid var(--t-hair); border-radius: var(--t-r-sm); 
+    /* くっついているあいだ、後ろを流れる表やカードを、画面の横幅いっぱいの地の色でふさぐ（影で塗り、上下だけ切り取る） */
+    box-shadow: var(--t-lift), 0 0 0 100vmax var(--t-bg); clip-path: inset(-7px -100vmax -12px); }
   .vtabs button { border: 0; background: none; min-height: 38px; border-radius: 9px; font-size: 13px; font-weight: 800; color: var(--t-mute); }
   .subtabs { display: inline-flex; gap: 3px; padding: 3px; margin: 4px 0 12px; background: var(--t-sunk); border: 1px solid var(--t-hair); border-radius: var(--t-r-sm); }
   .subtabs button { border: 0; background: none; min-height: 36px; padding: 0 18px; border-radius: 8px; font-size: 13.5px; font-weight: 800; color: var(--t-mute); cursor: pointer; }
@@ -195,13 +197,13 @@
   .mini { display: block; width: 72px; height: 4px; border-radius: 3px; background: var(--t-sunk); margin: 6px 0 0 auto; overflow: hidden; }
   .mini i { display: block; height: 100%; border-radius: 3px; background: var(--t-accent); }
   .mini.pw i { background: linear-gradient(90deg, var(--t-navy2), var(--t-accent)); }
-  .dim { color: var(--t-faint); font-weight: 700; }
+  .dim { color: var(--t-mute); font-weight: 700; }
   .tag { display: inline-block; font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 4px 10px; min-height: 24px; }
   .tag.ok { background: var(--t-green-tint); color: var(--t-green); }
   .tag.ng { background: var(--t-red-tint); color: var(--t-red); }
   .small { display: block; font-size: 10.5px; font-weight: 700; color: var(--t-mute); margin-top: 3px; white-space: nowrap; }
   .err { font-size: 12px; font-weight: 800; color: var(--t-red); }
-  .wait { color: var(--t-faint); font-weight: 800; letter-spacing: .1em; }
+  .wait { color: var(--t-mute); font-weight: 800; letter-spacing: .1em; }
 
   @media (min-width: 841px) and (max-width: 1039px) {
     th, td { padding: 11px 7px; font-size: 13px; }
@@ -277,7 +279,7 @@
   .scard .brow { grid-template-columns: 4.5em 1fr 6.2em; font-size: 13px; }
   .scard .brow .bv { text-align: right; }
   .scard .brow .bv small { color: var(--t-mute); font-weight: 700; margin-left: 4px; }
-  .scard .brow.zero .bl, .scard .brow.zero .bv { color: var(--t-faint); }
+  .scard .brow.zero .bl, .scard .brow.zero .bv { color: var(--t-mute); }
   .snote { font-size: 12.5px; font-weight: 700; color: var(--t-mute); padding: 6px 2px; }
   @media (max-width: 840px) { .srep { grid-template-columns: 1fr; } }
   /* ───────── 商流（会社ごとの稼働日数・稼働費）の表 ───────── */
@@ -288,7 +290,7 @@
   .stab tr + tr td { border-top: 1px solid var(--t-hair2); }
   .stab tr.none td { color: var(--t-mute); }
   .stab tr.sum td { font-weight: 900; border-top: 1px solid var(--t-hair); }
-  .stab td.dim { color: var(--t-faint); }
+  .stab td.dim { color: var(--t-mute); }
   .scard .who-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 6px; }
   .scard .who-h b { font-size: 15px; font-weight: 900; }
   .scard .who-h b i { font-style: normal; color: var(--t-mute); font-weight: 800; margin-right: 6px; }
@@ -380,7 +382,7 @@
   .mem-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
   .mem-tags span { font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: var(--t-sunk); color: var(--t-ink2); }
   .mem-tags .c-docomo { background: var(--sg-docomo); color: #fff; } .mem-tags .c-au { background: var(--sg-au); color: #fff; } .mem-tags .c-Softbank { background: var(--sg-softbank); color: #fff; }
-  .mem-tags .none { background: none; color: var(--t-faint); padding-left: 0; }
+  .mem-tags .none { background: none; color: var(--t-mute); padding-left: 0; }
   .mem-edit { flex: none; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--t-hair); background: var(--t-card); color: var(--t-accent); font-weight: 800; font-size: 13.5px; cursor: pointer; }
   .mem-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0 8px; }
   .mem-tools .snote { margin: 0; }
@@ -484,7 +486,7 @@
   .cal .wd { font-size: 10.5px; font-weight: 800; color: var(--t-mute); text-align: center; padding-bottom: 2px; }
   .cal .wd:nth-child(7), .cal .cd.sun .n { color: var(--t-red); } .cal .wd:nth-child(6), .cal .cd.sat .n { color: var(--t-accent); }
   .cal .cd { position: relative; height: clamp(40px, 11vw, 50px); border-radius: 8px; background: transparent; box-shadow: inset 0 0 0 1px var(--t-hair2); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; }
-  .cal .cd .n { font-size: 11.5px; font-weight: 800; color: var(--t-faint); font-variant-numeric: tabular-nums; }
+  .cal .cd .n { font-size: 11.5px; font-weight: 800; color: var(--t-mute); font-variant-numeric: tabular-nums; }
   .cal .cd .f { font-size: 9px; font-weight: 900; letter-spacing: -.04em; max-width: 100%; overflow: hidden; white-space: nowrap; }
   /* 開催場所（シフトの GAS が返すとき）。長い場所は「…」で切って、押すと下に全部出す */
   .cal.has-place .cd { height: clamp(50px, 14vw, 60px); }
@@ -518,8 +520,9 @@
   .bb.stk { display: flex; } .bb.stk i { border-radius: 0; flex: none; }
   .bb.stk i:first-child { border-radius: 4px 0 0 4px; } .bb.stk i:last-child { border-radius: 0 4px 4px 0; } .bb.stk i:only-child { border-radius: 4px; }
   /* まだ獲得がない人は少し薄く（動いている人に目が行くように） */
-  #rows tr.zero .c-name b, #rows tr.zero .av, #rows tr.zero .rk { opacity: .5; }
-  #rows tr.zero td[data-k="戦闘力"] .pt { color: var(--t-faint); }
+  #rows tr.zero .c-name b { opacity: .65; }
+  #rows tr.zero .av, #rows tr.zero .rk { opacity: .5; }
+  #rows tr.zero td[data-k="戦闘力"] .pt { color: var(--t-mute); }
   @media (max-width: 840px) { #table tr.zero { background: color-mix(in srgb, var(--t-card) 55%, var(--t-sunk)); box-shadow: none; } }
   /* スマホの「ぎゅっと」表示：1人1行（獲得・戦闘力・日報だけ。押すと詳しい画面） */
   .dense-seg { display: none; }
@@ -572,7 +575,7 @@
   .close-card td.nm { font-weight: 900; white-space: nowrap; }
   .close-card .ok { color: var(--t-green); font-weight: 900; }
   .close-card .ng { color: var(--t-red); font-weight: 900; }
-  .close-card .na { color: var(--t-faint); }
+  .close-card .na { color: var(--t-mute); }
   .close-card td small { display: block; font-size: 11px; color: var(--t-mute); font-weight: 700; margin-top: 1px; line-height: 1.4; }
   .close-card .allok { padding: 12px 2px; font-size: 14px; font-weight: 900; color: var(--t-green); }
   .close-acts { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }

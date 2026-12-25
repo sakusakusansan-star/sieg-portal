@@ -73,6 +73,8 @@
     color: var(--t-on-dark); font-weight: 900; font-size: 20px; letter-spacing: .04em;
     box-shadow: var(--t-lift);
   }
+  .mark.logo { background: #fff; overflow: hidden; box-shadow: 0 0 0 1px var(--t-hair); }
+  .mark.logo img { width: 100%; height: 100%; display: block; object-fit: cover; }
   h1 { margin: 1px 0 0; font-size: clamp(22px, 4.4vw, 28px); font-weight: 900; letter-spacing: .03em; line-height: 1.18; }
   .headr { display: flex; align-items: center; gap: 8px; flex: none; }
   .pill {
@@ -601,7 +603,7 @@
 
   <header class="head">
     <div class="brand">
-      <div class="mark" aria-hidden="true">S</div>
+      <div class="mark logo" aria-hidden="true"><img src="icons/icon-192.png" alt="" width="44" height="44"></div>
       <div>
         <div class="eyebrow">Sieg 業務ポータル</div>
         <h1>みんなの状況</h1>

@@ -242,6 +242,13 @@ button{font-family:inherit;border:none;background:none;color:inherit;cursor:poin
 /* 年末の「あなたの○年」の入口（12/20〜1/15。×で閉じるか一度開いたら、その年は出さない） */
 .w-box{position:relative;margin:-4px 0 14px}
 .w-box[hidden]{display:none}
+/* 稼働費の入れ忘れ（残りがある人にだけ、今日の現場のすぐ下に1行） */
+.cmline{display:flex;align-items:center;gap:8px;min-height:46px;margin:-4px 0 14px;padding:0 15px;background:var(--surface);border:1px solid var(--hair2);border-radius:14px;font-size:13.5px;font-weight:700;color:var(--ink2)}
+.cmline[hidden]{display:none}
+.cmline span{flex:1;min-width:0}
+.cmline b{color:var(--red);font-weight:800;margin-left:6px}
+.cmline em{font-style:normal;font-weight:800;color:var(--blue);white-space:nowrap}
+.cmline:active{background:var(--sunk)}
 .w-x{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--mute);font-size:15px;line-height:1;cursor:pointer}
 .wrapped{display:flex;align-items:center;gap:12px;margin:0;padding:13px 44px 13px 15px;border-radius:var(--r);color:var(--ink);
   background:var(--surface);border:1px solid var(--hair2);box-shadow:var(--lift)}
@@ -459,6 +466,7 @@ h3.sec{font-size:11.5px;font-weight:800;color:var(--mute);padding:0 7px 8px;lett
             <div class="tgo" id="tGo"></div>
           </div>
         </section>
+        <a class="cmline" id="cmLine" href="#" data-tool="commute" hidden><span>稼働費<b id="cmLeft"></b></span><em>入れる ›</em></a>
         <!-- 今夜の宿（みんなの状況で入れたホテル。泊まる本人だけに出る） -->
         <a class="hotel" id="hotelCard" hidden target="_blank" rel="noopener"><span class="h-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/></svg></span>
           <span class="h-tx"><small id="hotelWhen">今夜の宿</small><b id="hotelName"></b><span id="hotelAddr"></span><em id="hotelBooker" hidden></em><em id="hotelMemo" hidden></em></span><span class="h-go">地図 ›</span></a>
@@ -925,7 +933,20 @@ function tileState(id){
 }
 
 function usable(t, me){ return !me || !t.for || t.for.indexOf(me) >= 0; }
+/* 稼働費の残り（先月の分があれば先月から）。残りが無い・分からないときは '' */
+function commuteLeft(){
+  var me = getStaff(), t = findTool('commute');
+  if (!me || !t || !usable(t, me) || CM.me !== me) return '';
+  return CM.prev ? CM.prev.month + '月分がまだ' + CM.prev.n + '日' : commuteMiss() ? 'まだ' + commuteMiss() + '日' : '';
+}
+function paintCommuteLine(){
+  var left = commuteLeft();
+  $('#cmLine').hidden = !left;
+  $('#cmLeft').textContent = left;
+}
+$('#cmLine').addEventListener('click', function(e){ e.preventDefault(); openTool(findTool('commute')); });
 function paintTools(){
+  paintCommuteLine();
   var me = getStaff();
   var mine = TOOLS.filter(function(t){ return usable(t, me); });
   $('#homeTools').innerHTML = me ? scoreHtml(me) + rowsHtml(me) : '';
@@ -1031,8 +1052,7 @@ function rowState(id){
     if (!s2.known) return '';
     return '<span class="r">予定なし</span>';
   }
-  if (id === 'commute' && CM.me === me && CM.prev) return '<span class="r alert">' + CM.prev.month + '月がまだ<span class="n">' + CM.prev.n + '</span>日</span>';
-  if (id === 'commute' && commuteMiss()) return '<span class="r alert">' + (monthEnd ? '月末 ' : '') + 'まだ<span class="n">' + commuteMiss() + '</span>日</span>';
+  if (id === 'commute' && commuteLeft()) return '';   // 上の1行に出しているので、ここには出さない
   if (id === 'commute') return monthEnd ? '<span class="r alert">月末 ' + (left ? 'あと<span class="n">' + left + '</span>日' : 'きょうまで') + '</span>' : '';
   if (id === 'keihi') return monthEnd ? '<span class="r alert">月末に確認</span>' : '';
   return '';

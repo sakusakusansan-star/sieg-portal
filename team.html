@@ -784,12 +784,14 @@
   var NIPPOU = R.forTool('nippou'), COMMUTE = R.forTool('commute');
   var sortBy = 'roster';   // 名簿順がふだんの表示。戦闘力順は切り替えたときだけ
 
-  // 見る月（‹ › で切り替える）。今月より先へは進めない。獲得報告は2026年1月から
+  // 見る月（‹ › で切り替える）。来月まで進める（来月のシフトを見るため）。獲得報告は2026年1月から
   var FIRST_YM = '2026-01';
   var viewYm = (function () {
     var q = new URLSearchParams(location.search).get('ym');
-    return q && /^\d{4}-\d{2}$/.test(q) && q >= FIRST_YM && q <= todayYmd().slice(0, 7) ? q : todayYmd().slice(0, 7);
+    return q && /^\d{4}-\d{2}$/.test(q) && q >= FIRST_YM && q <= lastYm() ? q : todayYmd().slice(0, 7);
   })();
+  function lastYm() { return shiftYm(todayYmd().slice(0, 7), 1); }
+  function isNext() { return viewYm > todayYmd().slice(0, 7); }   // 来月（まだ始まっていない。日報・締めは数えない）
   function isNow() { return viewYm === todayYmd().slice(0, 7); }
   function shiftYm(ym, d) {
     var y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1 + d;
@@ -950,9 +952,9 @@
 
   function stamp() {
     $('month-pill').textContent = monthLabel(viewYm);
-    $('month-pill').classList.toggle('past', !isNow());
+    $('month-pill').classList.toggle('past', !isNow() && !isNext());
     $('m-prev').disabled = viewYm <= FIRST_YM;
-    $('m-next').disabled = isNow();
+    $('m-next').disabled = viewYm >= lastYm();
     $('mix-title').textContent = mWord() + 'の内訳';
     $('th-nip-today').textContent = isNow() ? '日報（今日）' : '日報（最後）';
     $('th-nip-month').textContent = '日報（' + mWord() + '）';
@@ -1183,6 +1185,11 @@
       + '<small>件</small></div><div class="s num">戦闘力 合計 ' + fmt(pw) + '</div></div>';
   }
   function kpiNippou() {
+    if (isNext()) {   // 来月：日報はまだ無いので、シフトの入り具合を出す
+      var ss = data.shiftSum;
+      return '<div class="kpi"><div class="k">' + mWord() + 'のシフト</div><div class="v num">' + (ss ? fmt(ss.totalDays) + '<small>日分</small>' : '—') + '</div><div class="s">'
+        + (ss ? ss.activeStaff + '人が入っています' : data.shiftErr ? '読めませんでした' : data.shiftReady ? 'まだシフト表がありません' : '読み込み中…') + '</div></div>';
+    }
     if (!data.nippou) return '<div class="kpi"><div class="k">きょうの日報</div><div class="v">—</div><div class="s">' + (data.fromCache ? '読み込み中…' : '準備中（Google 側の更新待ち）') + '</div></div>';
     var need = NIPPOU.map(function (n) { return list.filter(function (x) { return x.name === n; })[0]; }).filter(Boolean);
     if (!isNow()) {   // 前の月：その月に出した日数の合計
@@ -1233,11 +1240,12 @@
     var useN = NIPPOU.indexOf(x.name) >= 0;
     var nipToday = !useN ? '<span class="dim na">—</span>'
       : !data.nippou ? (data.fromCache ? '<span class="wait">…</span>' : '<span class="dim">準備中</span>')
+      : isNext() ? '<span class="dim na">—</span>'
       : !isNow() ? (x.nippouLast ? '<span class="small">' + esc(x.nippouLast) + '</span>' : '<span class="dim na">—</span>')
       : x.nippouToday ? '<span class="tag ok">提出済み</span>'
       : x.shift.known && !x.shift.today ? '<span class="dim">休み</span>'
       : '<span class="tag ng">未提出</span>' + (x.shift.known ? '' : '<span class="small">シフト不明</span>');
-    var nipMonth = !useN || !data.nippou ? '<span class="dim na">—</span>'
+    var nipMonth = !useN || !data.nippou || isNext() ? '<span class="dim na">—</span>'
       : '<span class="num big">' + x.nippouDays + '<small style="font-size:11px;font-weight:800;color:var(--t-mute)">日</small></span>'
         + (isNow() && x.shift.known ? '<span class="small">シフト ' + x.shift.upto + '日（今日まで）</span>' : '')
         + (x.nippouLast ? '<span class="small">最後 ' + esc(x.nippouLast) + '</span>' : '');
@@ -1286,9 +1294,10 @@
   /* ── シフト集計：総稼働日数・稼働スタッフ数・人ごと・取引先ごと ── */
   function renderShiftSummary(s) {
     data.shiftSum = s && !s.error && s.found ? s : null;
-    data.shiftReady = true;
+    data.shiftReady = true; data.shiftErr = !!(s && s.error);
     renderShouryu();
     if (data.stats) renderMoney();   // 交通費の商流は、シフトが届いてから決まる
+    if (data.stats && isNext() && $('kpis').children.length === 3) $('kpis').children[1].outerHTML = kpiNippou();
     $('shift-wrap').hidden = false;
     $('shift-title').textContent = Number(viewYm.slice(5, 7)) + '月のシフト集計';
     var note = $('shift-note');
@@ -1709,6 +1718,11 @@
     if (!data || !data.stats) return;
     var m = Number(viewYm.slice(5, 7)), rows = closeRows(), todo = rows.filter(function (r) { return r.todo.length; });
     $('close-title').textContent = m + '月の締めチェック' + (isNow() ? '（きのうまで）' : '');
+    if (isNext()) {   // 来月はまだ始まっていない：「未入力」と数えない（声かけも送れない）
+      $('close-card').innerHTML = '<div class="snote">' + m + '月はまだ始まっていません。始まると、ここに出ます。</div>';
+      closeText = ''; $('close-copy').disabled = true; $('close-send').disabled = true;
+      paintPdfBtn(); return;
+    }
     var head = '<tr><th>名前</th><th>稼働費</th><th>日報</th><th>経費</th></tr>';
     $('close-card').innerHTML = (todo.length ? '' : '<div class="allok">いまのところ、まだの人はいません</div>')
       + '<table>' + head + rows.map(function (r) {
@@ -1929,7 +1943,7 @@
   $('reload').addEventListener('click', function () { if (!busy) load(); });
   function goMonth(d) {
     var next = shiftYm(viewYm, d), now = todayYmd().slice(0, 7);
-    if (next < FIRST_YM || next > now) return;
+    if (next < FIRST_YM || next > lastYm()) return;
     viewYm = next;
     try {   // 再読み込みしても同じ月のまま（今月なら付けない）
       var u = new URL(location.href);

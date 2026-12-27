@@ -134,6 +134,13 @@
   .rep .unposted { color: var(--sg-amber); font-size: 12px; font-weight: 700; margin-top: 2px; }
   .empty { padding: 16px 14px; font-size: 13px; color: var(--sg-mute); }
 
+  /* きょう送った分（名前と日付の下の1行）。押すと下の一覧へ */
+  .sent-peek { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 8px 14px; border: 1px solid var(--sg-hair); border-radius: 14px;
+    background: var(--sg-surface); color: var(--sg-ink); font: 700 14px/1.4 var(--sg-font); text-align: left; cursor: pointer; }
+  .sent-peek[hidden], .same[hidden] { display: none; }
+  .sent-peek i { margin-left: auto; font-style: normal; font-weight: 800; color: var(--sg-blue); }
+  .same { font-size: 13px; font-weight: 700; line-height: 1.55; padding: 10px 12px; border-radius: 12px; background: var(--sg-amber-tint); color: var(--sg-amber); }
+  #sent h2:focus { outline: none; }
   .banner { border-radius: 14px; padding: 12px 14px; font-size: 14px; font-weight: 700; line-height: 1.55; }
   .banner[hidden] { display: none; }
   .banner.ok { background: var(--sg-green-tint); color: var(--sg-green); }
@@ -231,6 +238,8 @@
     <button type="button" class="sg-who" id="name-change" aria-label="名前を変える"><i id="avatar">?</i><span id="who-name"></span></button>
   </header>
 
+  <button type="button" class="sent-peek" id="sent-peek" hidden><span id="sent-peek-t"></span><i>見る ›</i></button>
+
   <div class="banner bad" id="setup-msg" hidden></div>
 
   <div class="banner ok" id="result" hidden></div>
@@ -253,7 +262,7 @@
   </section>
 
   <section class="sent" id="sent">
-    <h2>きょう送った報告 <small id="sent-sum"></small></h2>
+    <h2 tabindex="-1">きょう送った報告 <small id="sent-sum"></small></h2>
     <div class="card sent-list" id="sent-list"><div class="sg-skel-wrap" aria-busy="true" aria-label="読み込み中"><div class="sg-skel card"></div><div class="sg-skel card"></div></div></div>
   </section>
 </div>
@@ -280,6 +289,7 @@
         <div class="dc-text" id="dc-text"></div>
       </div>
     </div>
+    <div class="same" id="same-msg" role="status" hidden></div>
     <div class="msg" id="send-msg" hidden></div>
     <div class="actions">
       <button type="button" class="primary" id="send">送信する</button>
@@ -509,6 +519,7 @@
   var serverReady = false, loadSeq = 0;
   function loadToday() {
     var list = $('sent-list');
+    sentNow = null; paintPeek();   // 読み終わるまでは、上の1行も「同じ内容」も出さない
     $('sent').hidden = !state.name;
     if (!state.name) return;
     var seq = ++loadSeq;
@@ -535,7 +546,40 @@
     });
   }
 
+  // いま一覧に出ている報告（取り消した分は入っていない）。読めていないあいだは null
+  var sentNow = null;
+  function paintPeek() {
+    var n = 0;
+    (sentNow ? sentNow.reports : []).forEach(function (r) { r.items.forEach(function (x) { n += Number(x.count) || 0; }); });
+    $('sent-peek').hidden = !n;
+    $('sent-peek-t').textContent = n ? (sentNow.date === todayStr() ? 'きょう' : dayLabel(sentNow.date)) + '送った分 ' + n + '件' : '';
+    paintSame();
+  }
+  $('sent-peek').addEventListener('click', function () {
+    var h = $('sent').querySelector('h2');
+    $('sent').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+    h.focus({ preventScroll: true });
+  });
+  // 商品と件数を、順番に関係なく比べられる形にする
+  function itemsKey(items) {
+    var m = {};
+    items.forEach(function (x) { m[x.label] = (m[x.label] || 0) + (Number(x.count) || 0); });
+    return JSON.stringify(Object.keys(m).filter(function (k) { return m[k]; }).sort().map(function (k) { return [k, m[k]]; }));
+  }
+  // 確認画面：同じ日・同じキャリア・同じ商品と件数を、もう1回分で送っていれば知らせる（送信は止めない）
+  function paintSame() {
+    var p = pending, hit = null;
+    if (p && sentNow && sentNow.name === p.name && sentNow.date === p.date) {
+      var key = itemsKey(p.items);
+      sentNow.reports.forEach(function (r) { if (!hit && r.carrier === p.carrier && itemsKey(r.items) === key) hit = r; });
+    }
+    $('same-msg').hidden = !hit;
+    $('same-msg').textContent = hit ? (hit.at ? hit.at + 'に' : 'すでに') + '同じ内容を送っています' : '';
+  }
+
   function renderSent(reports, discordOn) {
+    sentNow = { name: state.name, date: state.date, reports: reports };
+    paintPeek();
     var list = $('sent-list'), all = [];
     reports.forEach(function (r) { r.items.forEach(function (x) { all.push({ carrier: r.carrier, label: x.label, count: x.count }); }); });
     var s = P.score(all);
@@ -580,6 +624,7 @@
           u.disabled = true; u.textContent = '取り消し中…';
           GasClient.post(P.API, { action: 'gainUndo', name: state.name, id: r.id }, { retry: true }).then(function (d) {
             if (!d || !d.ok) throw new Error((d && d.error) || '取り消せませんでした');
+            sentNow = null; paintPeek();
             showResult('ok', '取り消しました' + (d.discord === false ? '（Discord の投稿は消せなかったので、手で消してください）' : '。Discord の投稿も消しました。'));
             loadToday();
           }).catch(function (e) {
@@ -681,6 +726,7 @@
       else if (part) t.appendChild(document.createTextNode(part));
     });
     $('send-msg').hidden = true;
+    paintSame();
     openSheet();
   });
 
@@ -693,10 +739,11 @@
     GasClient.post(P.API, p, { retry: true }).then(function (data) {
       if (!data || !data.ok) return fail('送れませんでした：' + ((data && data.error) || '不明なエラー'));
       var gained = P.score(p.items.map(function (x) { return { carrier: p.carrier, label: x.label, count: x.count }; })).power;
-      done(); closeSheet();
+      done(); closeSheet(); pending = null;
       drop(SEND_ID_KEY); drop(DRAFT_KEY);
       state.counts = {}; state.memo = ''; $('memo').value = '';
       renderCounts();
+      loadSeq++;   // 送る前に読み始めた古い一覧で上書きしない
       if (data.reports) renderSent(data.reports, data.discordOn);
       rememberSent(p);
       showNext(p.name, gained > 0 && p.date.slice(0, 7) === todayStr().slice(0, 7) && !reduced() && !load('siegPowerFxOff'));

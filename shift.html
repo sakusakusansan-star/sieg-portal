@@ -211,9 +211,20 @@
   .day-row .t b { color: var(--text); font-weight: 700; }
   .day-row .t b.hold { color: var(--red); }
   /* 1日ずつ「直す」「消す」 */
-  .day-row { grid-template-columns: 46px 1fr auto; }
-  .day-row .acts { display: flex; gap: 6px; }
-  .day-row .acts button { min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--sg-hair); background: var(--sg-surface);
+  /* 行を押すと開く（稼働費の一覧と同じ。開くのは1行だけ） */
+  .day-row { display: block; padding: 0; }
+  .day-h { display: grid; grid-template-columns: 46px 1fr 16px; gap: 10px; align-items: center; width: 100%; min-height: 44px; padding: 8px 10px;
+    border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .day-h:focus-visible, .past-h:focus-visible { outline: 2px solid var(--sg-blue); outline-offset: -2px; }
+  .day-h > svg, .past-h svg { width: 16px; height: 16px; fill: none; stroke: var(--sg-mute); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .day-h[aria-expanded="true"] > svg, .past-h[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .day-row .acts { display: flex; gap: 8px; padding: 0 10px 10px 66px; }
+  .day-row .acts[hidden], .past-b[hidden] { display: none; }
+  .day-sub { margin: 2px 2px 0; font-size: 13px; font-weight: 800; color: var(--sg-ink); }
+  .past-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 44px; margin-top: 4px; padding: 8px 10px 8px 2px;
+    border: 0; background: none; color: var(--sg-mute); font: 800 13px/1.4 var(--sg-font); text-align: left; cursor: pointer; }
+  .past-b { display: flex; flex-direction: column; gap: 6px; }
+  .day-row .acts button { min-height: 38px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--sg-hair); background: var(--sg-surface);
     color: var(--sg-blue); font: 800 12.5px/1 var(--sg-font); cursor: pointer; }
   .day-row .acts button.del { color: var(--sg-red); }
   .day-row.editing { border-color: var(--amber); box-shadow: inset 0 0 0 1px var(--amber); }
@@ -248,6 +259,11 @@
   .send.del { background: var(--sg-red); color: #fff; }
   .send-sub { text-align: center; font-size: 12px; font-weight: 700; color: var(--sg-mute); margin-bottom: 8px; line-height: 1.4; }
   .send-sub:empty { display: none; }
+  /* 「3日分を 場所・取引先 で送ります」：長い名前だけ … で省略して1行に収める */
+  .send-sub .what { display: flex; justify-content: center; white-space: nowrap; }
+  .send-sub .what > * { flex: none; }
+  .send-sub .what .cut { flex: 0 1 auto; min-width: 2em; overflow: hidden; text-overflow: ellipsis; color: var(--sg-ink); }
+  .send-sub .what .cut:first-of-type { flex-shrink: 1000; }   /* 先に縮めるのは場所。取引先はなるべく全部見せる */
 
   /* モード切替 */
   .modes { display: flex; gap: 7px; margin-bottom: 12px; }
@@ -419,7 +435,7 @@
 
   <div class="foot">
     送信するとシフト表に直接書き込まれ、送信ログにも残ります。<br>
-    間違えたときは、下の「登録済みのシフト」の「直す」「消す」から直せます。
+    間違えたときは、「登録済みのシフト」の日を押すと「直す」「消す」が出ます。
   </div>
 
 </div>
@@ -531,6 +547,7 @@
 
   function setName(name, quiet) {
     state.name = name;
+    openDay = 0; pastOpen = null;
     lsSet(STAFF_KEY, name);
     $('who-name').textContent = name;
     $('who-name').classList.remove('unset');
@@ -641,6 +658,7 @@
     state.month = m;
     state.picked = {};
     state.edit = null; renderEditBar();
+    openDay = 0; pastOpen = null;   // 開閉の状態は、月をまたいで持ち越さない
     state.existing = {};
     renderMonthNav();
     renderCal();
@@ -911,6 +929,9 @@
       });
   }
 
+  var openDay = 0;       // 「直す」「消す」を開いている日（1行だけ）
+  var pastOpen = null;   // 「終わった日」を開いているか（null＝まだ押していない：これからの予定が無いときだけ開いておく）
+  var CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   function renderDayList() {
     var box = $('day-list');
     var days = Object.keys(state.existing).map(Number).sort(function(a, b) { return a - b; });
@@ -922,15 +943,41 @@
       return;
     }
     box.innerHTML = '';
-    days.forEach(function(d) {
+    // 今月だけ：これからの予定（今日を含む）を上に、終わった日は下にたたむ
+    var now = new Date(), isNow = state.year === now.getFullYear() && state.month === now.getMonth() + 1;
+    var past = isNow ? days.filter(function(d) { return d < now.getDate(); }) : [];
+    var rest = days.slice(past.length), pastBox = null;
+    if (past.length) {
+      var sub = document.createElement('div');
+      sub.className = 'day-sub'; sub.textContent = 'これからの予定';
+      box.appendChild(sub);
+      if (!rest.length) {
+        var none = document.createElement('div');
+        none.className = 'empty-note'; none.textContent = '今月のこれからの予定はありません。';
+        box.appendChild(none);
+      }
+    }
+    rest.concat(past).forEach(function(d) {
+      if (past.length && d === past[0]) {
+        var open = pastOpen === null ? !rest.length : pastOpen;
+        var ph = document.createElement('button');
+        ph.type = 'button'; ph.className = 'past-h'; ph.setAttribute('aria-controls', 'past-days'); ph.setAttribute('aria-expanded', String(open));
+        ph.innerHTML = '<span>終わった日（' + past.length + '日）</span>' + CHEV;
+        pastBox = document.createElement('div');
+        pastBox.className = 'past-b'; pastBox.id = 'past-days'; pastBox.hidden = !open;
+        box.appendChild(ph); box.appendChild(pastBox);
+      }
       var e = state.existing[d];
       var dow = DOW[new Date(state.year, state.month - 1, d).getDay()];
       var row = document.createElement('div');
       row.className = 'day-row';
-      var left = document.createElement('div');
+      var head = document.createElement('button');
+      head.type = 'button'; head.className = 'day-h';
+      head.setAttribute('data-open', d); head.setAttribute('aria-controls', 'day-acts-' + d); head.setAttribute('aria-expanded', String(openDay === d));
+      var left = document.createElement('span');
       left.className = 'd';
       left.textContent = d + '(' + dow + ')';
-      var right = document.createElement('div');
+      var right = document.createElement('span');
       right.className = 't';
       var parts = [];
       if (e.place) {
@@ -942,15 +989,26 @@
       if (e.carrier) parts.push(escapeHtml(e.carrier));
       if (e.hotel) parts.push('<svg class="sg-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V7M3 13h18v5M21 18v-3"/><circle cx="7.5" cy="10.5" r="1.8"/><path d="M11 13V9.5h7a3 3 0 0 1 3 3V13"/></svg>' + escapeHtml(e.hotel));
       right.innerHTML = parts.join('　') || '—';
-      row.appendChild(left);
-      row.appendChild(right);
+      head.appendChild(left);
+      head.appendChild(right);
+      head.insertAdjacentHTML('beforeend', CHEV);
+      row.appendChild(head);
       var acts = document.createElement('div');
-      acts.className = 'acts';
+      acts.className = 'acts'; acts.id = 'day-acts-' + d; acts.hidden = openDay !== d;
       acts.innerHTML = '<button type="button" data-edit="' + d + '">直す</button><button type="button" class="del" data-del="' + d + '">消す</button>';
       row.appendChild(acts);
       row.setAttribute('data-day', d);
       if (state.edit && state.edit.day === d) row.classList.add('editing');
-      box.appendChild(row);
+      (pastBox || box).appendChild(row);
+    });
+  }
+  // 開閉は描き直さずに切りかえる（「元に戻す」を待っている行が出てこないように）
+  function toggleDay(d) {
+    openDay = openDay === d ? 0 : d;
+    Array.prototype.forEach.call($('day-list').querySelectorAll('.day-h'), function(h) {
+      var on = Number(h.getAttribute('data-open')) === openDay;
+      h.setAttribute('aria-expanded', String(on));
+      h.nextElementSibling.hidden = !on;
     });
   }
 
@@ -1000,6 +1058,14 @@
   }
   document.getElementById('day-list').addEventListener('click', function(ev) {
     var ed = ev.target.closest('[data-edit]'), dl = ev.target.closest('[data-del]');
+    var hd = ev.target.closest('.day-h'), ph = ev.target.closest('.past-h');
+    if (hd) { toggleDay(Number(hd.getAttribute('data-open'))); return; }
+    if (ph) {
+      pastOpen = ph.getAttribute('aria-expanded') !== 'true';
+      ph.setAttribute('aria-expanded', String(pastOpen));
+      $('past-days').hidden = !pastOpen;
+      return;
+    }
     if (ed) startEdit(Number(ed.getAttribute('data-edit')));
     else if (dl) deleteDay(Number(dl.getAttribute('data-del')), dl.closest('.day-row'));
   });
@@ -1033,14 +1099,17 @@
         : state.edit
           ? (state.picked[state.edit.day] ? state.edit.day + '日を直します' : state.edit.day + '日を消して、' + days.join('・') + '日に入れます')
             + (days.length > 1 && state.picked[state.edit.day] ? '（ほか' + (days.length - 1) + '日にも入れます）' : '')
-          : days.length + '日分（' + toRanges(days).length + '件）を送信します';
+          : '';
     }
 
     var btn = $('send');
     btn.disabled = !ok || state.busy;
     btn.textContent = state.busy ? '送信中…' : (state.mode === 'delete' ? '取り消す' : state.edit ? '直す' : '送信する');
     btn.classList.toggle('del', state.mode === 'delete');
-    $('send-sub').textContent = why;
+    if (ok && !why) {   // 送る場所・取引先をここで見られるようにする（前回の場所が入ったまま送らないように）
+      $('send-sub').innerHTML = '<span class="what"><span>' + days.length + '日分を&nbsp;</span><b class="cut">' + escapeHtml(state.place) + '</b><b>・</b><b class="cut">'
+        + escapeHtml(state.client) + '</b><span>&nbsp;で送ります</span></span>';
+    } else $('send-sub').textContent = why;
   }
 
   /* ═══ モード切替 ═══ */
@@ -1151,7 +1220,7 @@
             return data;
           }).catch(function(err) {
             // 新しい日には入ったが、元の日が消せなかった
-            throw new Error(payload.month + '月' + days.join('・') + '日には入れましたが、' + moveFrom + '日を消せませんでした（' + err.message + '）。下の一覧の「消す」で消してください');
+            throw new Error(payload.month + '月' + days.join('・') + '日には入れましたが、' + moveFrom + '日を消せませんでした（' + err.message + '）。下の一覧でその日を押して、「消す」で消してください');
           });
       })
       .then(function(data) {

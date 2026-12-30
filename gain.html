@@ -82,6 +82,9 @@
   .seg.invalid button { border-color: var(--sg-red); }
   .seg.invalid { animation: shake .35s ease; }
   @keyframes shake { 20%{transform:translateX(-6px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(4px)} }
+  /* いつもと違うキャリアを選んだときだけ出る「次から最初に出す」 */
+  .car-def { display: block; width: 100%; min-height: 44px; margin: -6px 0; padding: 4px 8px; border: 0; background: none; color: var(--sg-blue); font: 800 13px/1.4 var(--sg-font); text-align: center; cursor: pointer; }
+  .car-def[hidden] { display: none; }
   .pick-carrier { text-align: center; color: var(--sg-mute); font-size: 14px; padding: 26px 0; }
 
   /* 商品：カードにせず行で並べる。件数は数字の書体で大きく、0件は薄く */
@@ -253,6 +256,7 @@
   <nav class="next" id="next" hidden aria-label="次はこれ"></nav>
 
   <div class="seg" id="carriers" role="group" aria-label="キャリア"></div>
+  <button type="button" class="car-def" id="car-def" hidden></button>
 
   <div id="products"></div>
 
@@ -415,6 +419,18 @@
     $('carriers').appendChild(b);
   });
 
+  // 自分のいつものキャリアを、本人が替えられるようにする（いつもと違うキャリアを選んでいるあいだだけ出す）
+  function paintCarDef() {
+    var def = state.name && R.setMyCarrier ? R.carrier(state.name) : '';
+    $('car-def').hidden = !(def && state.carrier && state.carrier !== def);
+    $('car-def').textContent = '次から ' + P.carrierLabel(state.carrier) + ' を最初に出す';
+  }
+  $('car-def').addEventListener('click', function () {
+    var ok = R.setMyCarrier(state.name, state.carrier);
+    paintCarDef();
+    SiegNav.toast(ok ? '次からは ' + P.carrierLabel(state.carrier) + ' が最初に出ます' : 'この端末では覚えられませんでした');
+  });
+
   // ─── よく使う商品：その人がよく報告するもの（新しい通信はしない。戦闘力・トップが端末に残した記録を使う） ───
   var FREQ_KEY = 'siegGainFreq';   // { 名前: { 'キャリア\t商品': 件数 } }  この端末で送った分（記録が無いとき用）
   function favorites(name, carrier) {
@@ -451,6 +467,7 @@
   }
   function renderProducts() {
     var box = $('products'); box.innerHTML = ''; tiles = {};
+    paintCarDef();
     Array.prototype.forEach.call($('carriers').children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === state.carrier)); });
     if (!state.carrier) { box.innerHTML = '<div class="pick-carrier">キャリアを選んでください</div>'; return; }
     var fav = favorites(state.name, state.carrier);

@@ -28,7 +28,7 @@
     { name: '清田', group: 'staff',   full: '清田和男', carrier: 'docomo' },
     { name: '福岡', group: 'staff',                     carrier: 'docomo' },
     { name: '山口', group: 'partner', full: '山口真人', carrier: 'au' },
-    { name: '鈴木', group: 'partner',                   carrier: 'docomo' },
+    { name: '鈴木', group: 'partner',                   carrier: 'Softbank' },
     { name: '毛利', group: 'partner',                   carrier: 'Softbank' },
     { name: '山内', group: 'partner' }
   ];
@@ -173,6 +173,9 @@
   // パートナー様のシフト（shift-form と同じ GAS）。ホームのぼのぼのが「きょうシフトの日か」を見るのに使う
   var SHIFT_PARTNER_API = 'https://script.google.com/macros/s/AKfycbwx4-wjr4Qmx6zeXDXZhht-65W7veveJvaXXmC9V5MQLipOLxLoWfz-XEUBau8NZ58h/exec';
 
+  var MY_CARRIER_KEY = 'siegMyCarrier';   // { 名前: 本人が選んだ、最初に出すキャリア }（この端末だけ）
+  function myCarriers() { try { return JSON.parse(localStorage.getItem(MY_CARRIER_KEY) || '{}') || {}; } catch (e) { return {}; } }
+
   global.SiegRoster = {
     commutePartnerApi: COMMUTE_PARTNER_API,
     shiftPartnerApi: SHIFT_PARTNER_API,
@@ -189,8 +192,14 @@
     everyone: names(),
     isPartner: function (name) { var p = find(name); return !!p && p.group === 'partner'; },
     fullName: function (name) { var p = find(name); return (p && p.full) || ''; },
-    /** 獲得報告を開いたときのキャリア（決めていなければ ''） */
-    carrier: function (name) { var p = find(name); return (p && p.carrier) || ''; },
+    /** 獲得報告を開いたときのキャリア（決めていなければ ''）。本人がこの端末で選んだものがあれば、名簿より先 */
+    carrier: function (name) { var p = find(name); return myCarriers()[name] || (p && p.carrier) || ''; },
+    /** 本人が獲得報告で「次から最初に出す」を押したとき。名簿と同じに戻したら、端末の分は消す（名簿の変更がまた効くように） */
+    setMyCarrier: function (name, carrier) {
+      var p = find(name), all = myCarriers();
+      if (carrier && carrier !== (p && p.carrier)) all[name] = carrier; else delete all[name];
+      try { localStorage.setItem(MY_CARRIER_KEY, JSON.stringify(all)); return true; } catch (e) { return false; }
+    },
     /** 取引先の一覧（外したものをのぞく）。{ name, carrier, place, color } */
     clients: function () { return CLIENTS.filter(function (c) { return !c.hidden; }).map(function (c) { return { name: c.name, carrier: c.carrier || '', place: c.place || '', color: c.color || '' }; }); },
     /** 外したものも入れた取引先・場所（みんなの状況で直す用） */

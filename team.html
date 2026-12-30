@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>みんなの状況｜Sieg 業務ポータル</title>
 <meta name="description" content="今月の獲得・日報の提出・稼働費・経費精算を、全員まとめて見るページ。">
@@ -332,10 +333,14 @@
     .spin { animation: none; }
     .reload, .mcard .mt::after { transition: none; }
   }
-  /* ───────── 入口の合言葉 ───────── */
-  .app.locked > :not(.head):not(.gate):not([data-sieg-back]):not(.sieg-back) { display: none !important; }
-  .app.locked .headr { visibility: hidden; }
-  .gate { max-width: 400px; margin: 28px auto 0; background: var(--t-card); border: 1px solid var(--t-hair); border-radius: var(--t-r);
+  /* ───────── 合言葉（ページは誰でも見られる。電話番号・ホテル・課題を見るときと、直すときだけ聞く） ───────── */
+  .gate-bg { position: fixed; inset: 0; z-index: 70; background: rgba(8,13,21,.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .gate-bg[hidden] { display: none; }
+  .gate .gate-no { display: block; margin: 6px auto 0; min-height: 44px; padding: 0 18px; background: none; color: var(--t-ink2); font-size: 14px; }
+  .mem-banner[hidden], .mem-tools[hidden] { display: none !important; }
+  .lockbox { padding: 4px 0 8px; }
+  .lockbox .mem-edit { min-height: 44px; }
+  .gate { max-width: 400px; margin: 0; background: var(--t-card); border: 1px solid var(--t-hair); border-radius: var(--t-r);
     box-shadow: var(--t-lift); padding: 22px 20px 20px; box-sizing: border-box; width: 100%; }
   .gate[hidden] { display: none; }
   .gate h2 { margin: 0 0 6px; font-size: 17px; font-weight: 900; color: var(--t-ink); }
@@ -598,7 +603,7 @@
 </style>
 </head>
 <body>
-<div class="app locked">
+<div class="app">
   <div data-sieg-back></div>
 
   <header class="head">
@@ -618,16 +623,6 @@
       <button type="button" class="reload" id="reload">更新</button>
     </div>
   </header>
-  <form class="gate" id="gate" hidden>
-    <h2>合言葉を入れてください</h2>
-    <p>このページは全員の数字と経費が見られるので、合言葉が必要です。<br>一度入れたら、この端末では次から聞かれません。</p>
-    <label for="gate-pass">合言葉</label>
-    <div class="row">
-      <input type="password" id="gate-pass" autocomplete="current-password" required>
-      <button type="submit" id="gate-go">入る</button>
-    </div>
-    <p class="msg" id="gate-msg" role="alert"></p>
-  </form>
   <div class="sub" id="sub">読み込み中…</div>
 
   <nav class="vtabs" id="vtabs" role="tablist" aria-label="見る内容">
@@ -746,6 +741,19 @@
     <details class="mem-hid" id="pl-hid-box" hidden><summary id="pl-hid-sum">外した場所</summary><div class="mem-list" id="pl-hid"></div></details>
   </div>
 
+  <div class="gate-bg" id="gate-bg" hidden>
+    <form class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-t">
+      <h2 id="gate-t">合言葉を入れてください</h2>
+      <p>電話番号・ホテル・課題を見るときと、名簿などを直すときだけ必要です。<br>一度入れたら、この端末では次から聞かれません。</p>
+      <label for="gate-pass">合言葉</label>
+      <div class="row">
+        <input type="password" id="gate-pass" autocomplete="current-password" required>
+        <button type="submit" id="gate-go">決定</button>
+      </div>
+      <p class="msg" id="gate-msg" role="alert"></p>
+      <button type="button" class="gate-no" id="gate-no">やめる</button>
+    </form>
+  </div>
   <div class="pd-bg" id="mem-bg" hidden>
     <section class="pd" id="mem-pd" role="dialog" aria-modal="true" aria-labelledby="mem-title"></section>
   </div>
@@ -1493,6 +1501,7 @@
     if (!c && !partner) return '';   // 社員はポータルの「緊急連絡先」にある
     var h = '<div class="scard ct"><h3>連絡先<span>' + (c && c.at ? esc(c.at.replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, '$2/$3')) + ' 登録' : '') + '</span></h3>';
     if (contacts === null) return h + '<div class="pd-empty">読み込み中…</div></div>';
+    if (contactsErr === 'LOCK') return h + lockHtml('電話番号は、合言葉を入れると出ます。') + '</div>';
     if (contactsErr) return h + '<div class="pd-empty">' + esc(contactsErr) + '</div></div>';
     if (!c) return h + '<div class="pd-empty">まだ登録されていません。本人がポータルの「連絡先の登録」から入れます。</div></div>';
     h += '<a class="pd-li ct-row" href="' + telHref(c.tel) + '"><span class="d">電話</span><span class="t">' + esc(c.tel) + '</span><span class="a ct-go">発信</span></a>';
@@ -1746,6 +1755,7 @@
   $('close-send').addEventListener('click', function () {
     var b = this;
     if (!closeText || b.disabled) return;
+    if (needPass(function () { $('close-msg').textContent = '合言葉を確かめました。もう一度「Discordで声をかける」を押すと送れます。'; })) return;
     if (!b.classList.contains('armed')) {   // 押しまちがい防止：もう一度押すと送る
       b.classList.add('armed');
       b.textContent = '本当に送る（' + (closeText.split('\n').length - 2) + '人）';
@@ -1754,6 +1764,7 @@
     }
     clearTimeout(sendArmed); b.classList.remove('armed'); b.disabled = true; b.textContent = '送っています…';
     GasClient.post(P.API, { action: 'remind', token: getToken(), text: closeText }, { retry: false }).then(function (r) {
+      if (r && r.expired) { setToken(''); showGate('合言葉を確かめられませんでした。入れ直してください。'); return; }
       if (r && r.ok) { $('close-msg').textContent = 'Discord の日報チャンネルに送りました。'; return; }
       $('close-msg').textContent = r && r.error === '名前がありません' ? 'まだ使えません（日報の GAS の更新待ち）。「声かけの文をコピー」で貼り付けてください。'
         : (r && r.error) || '送れませんでした';
@@ -1820,9 +1831,11 @@
   var errLoaded = false;
   function loadErrors(force) {
     if (errLoaded && !force) return;
+    if (!getToken()) { errLoaded = false; $('err-card').innerHTML = lockHtml('不具合の記録は、合言葉を入れると出ます。'); return; }
     errLoaded = true;
     $('err-card').innerHTML = '<div class="snote">読み込み中…</div>';
     GasClient.post(P.API, { action: 'errors', token: getToken() }, { retry: true }).then(function (r) {
+      if (r && r.expired) { setToken(''); loadErrors(true); return; }
       if (r && r.ok && r.items) {
         $('err-card').innerHTML = r.items.length ? r.items.map(function (x) {
           return '<div class="err-row"><b>' + esc(x.at) + '</b>　' + esc(x.name || '（名前なし）') + '・' + esc(x.page) + (x.what ? '・' + esc(x.what) : '')
@@ -1968,7 +1981,7 @@
     if (v === 'close') loadErrors();   // 不具合の一覧は、締めのタブを開いたときだけ読む
     if (v === 'member') setTimeout(loadMembers, 0);
     if (v === 'coach') setTimeout(function () { loadCoach(false); }, 0);
-    if (v === 'member') setTimeout(function () { if (!hotels.list && getToken()) loadHotels(); }, 0);   // ホテルは、管理のタブを開いたときに読む   // 課題は、タブを開いたときだけ読む   // 名簿は、メンバーのタブを開いたときだけ読み直す（開いた直後は下の準備のあと）
+    if (v === 'member') setTimeout(function () { if (!hotels.list) loadHotels(); }, 0);   // ホテルは、管理のタブを開いたときに読む   // 課題は、タブを開いたときだけ読む   // 名簿は、メンバーのタブを開いたときだけ読み直す（開いた直後は下の準備のあと）
     document.querySelector('.app').setAttribute('data-view', v);
     document.querySelectorAll('#vtabs [data-view]').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.view === v || b.dataset.also === v)); });
     document.querySelectorAll('.subtabs [data-sub]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.sub === v)); });
@@ -2029,6 +2042,7 @@
     });
   }
   function memOpen(name) {
+    if (needPass(function () { memOpen(name); })) return;
     var cur = mem.list.filter(function (x) { return x.name === name; })[0] || null;
     var f = cur ? { name: cur.name, group: cur.group, full: cur.full || '', carrier: cur.carrier || '', tools: (cur.tools || []).slice(), hidden: cur.hidden || '' }
       : { name: '', group: 'partner', full: '', carrier: '', tools: ['commute'], hidden: '' };
@@ -2180,6 +2194,7 @@
     renderMaster();
   }
   function msOpen(kind, name) {
+    if (needPass(function () { msOpen(kind, name); })) return;
     var list = kind === 'client' ? master.clients : master.places;
     var cur = list.filter(function (x) { return x.name === name; })[0] || null, isNew = !cur;
     var f = cur ? JSON.parse(JSON.stringify(cur)) : (kind === 'client' ? { name: '', carrier: '', place: '', color: '#64748B' } : { name: '', alias: [], address: '', shop: false, store: '', noParen: false });
@@ -2247,6 +2262,7 @@
     $(id).addEventListener('click', function (e) { var b = e.target.closest('[data-ms]'); if (b) msOpen(b.getAttribute('data-ms'), b.getAttribute('data-ms-name')); });
   });
   $('pl-import').addEventListener('click', function () {
+    if (needPass(function () { $('pl-import').click(); })) return;
     SiegNav.confirm('稼働費の「稼働場所」シート（社員・山口さん）と、パートナーの登録した場所から、場所と住所を取り込みます。もうある場所は、住所が空のときだけ入れます。自宅は入れません。', { title: '稼働費の場所から取り込みますか？', ok: '取り込む' }).then(function (ok) {
       if (!ok) return;
       var b = $('pl-import'); b.disabled = true; $('pl-msg').textContent = '取り込んでいます…';
@@ -2263,18 +2279,32 @@
   });
   renderMaster();
 
-  // ── 入口の合言葉 ──
-  // 合言葉そのものは GAS（日報）のスクリプト プロパティ TEAM_PASS にだけあり、このページには書かない。
+  // ── 合言葉 ──
+  // ページを開くのに合言葉は要らない（こうへいの希望で外した）。日報の GAS が合言葉で守っているもの
+  // （電話番号・ホテル・課題・不具合の記録を読む／名簿・取引先・場所・ホテルを直す／声かけを送る）を使うときだけ聞く。
+  // 合言葉そのものは GAS のスクリプト プロパティ TEAM_PASS にだけあり、このページには書かない。
   // 正しいと GAS が「通行証」を返すので、この端末に覚えておき、次からは聞かない。
-  // 合言葉が変わったら通行証が合わなくなるので、開いたときに入り直しにする（電波が無いときはそのまま見せる）。
-  var TOKEN_KEY = 'siegTeamToken';
-  function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
-  function setToken(t) { try { if (t) localStorage.setItem(TOKEN_KEY, t); else localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
-  function unlock() { document.querySelector('.app').classList.remove('locked'); $('gate').hidden = true; load(); loadContacts(); if (document.querySelector('.app').getAttribute('data-view') === 'coach') loadCoach(true); if (document.querySelector('.app').getAttribute('data-view') === 'member') loadHotels(); }
+  function getToken() { try { return localStorage.getItem('siegTeamToken') || ''; } catch (e) { return ''; } }
+  function setToken(t) { try { if (t) localStorage.setItem('siegTeamToken', t); else localStorage.removeItem('siegTeamToken'); } catch (e) {} }
+  function lockHtml(text) { return '<div class="lockbox"><div class="snote">' + text + '</div><button type="button" class="mem-edit" data-unlock>合言葉を入れる</button></div>'; }
+  var gateNext = null, gateFrom = null;
+  // 通行証が無ければ合言葉を聞いて true。入れたら続き（next）をする
+  function needPass(next) { if (getToken()) return false; showGate('', next); return true; }
+  // 合言葉で守っているものを、いま見ているタブの分だけ読む
+  function loadLocked() {
+    loadContacts();
+    var v = document.querySelector('.app').getAttribute('data-view');
+    if (v === 'coach') loadCoach(true);
+    if (v === 'member') loadHotels();
+    if (v === 'close') loadErrors(true);
+  }
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-unlock]')) showGate(''); });
   // 連絡先（パートナー本人が「連絡先の登録」で入れたもの）。合言葉の通行証で読む。端末には残さない
   function loadContacts() {
     contacts = null; contactsErr = '';
+    if (!getToken()) { contacts = {}; contactsErr = 'LOCK'; refreshPerson(); return; }
     GasClient.post(P.API, { action: 'contacts', token: getToken() }, { retry: true }).then(function (r) {
+      if (r && r.expired) { setToken(''); loadContacts(); return; }
       if (!r || !r.ok) throw new Error((r && r.error) || '読めませんでした');
       contacts = {};
       (r.people || []).forEach(function (x) { contacts[x.name] = x; });
@@ -2289,6 +2319,7 @@
   function todayYmd() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function renderHotels() {
     var el = $('ht-list');
+    if (!hotels.list && !getToken()) { el.innerHTML = lockHtml('ホテルは、合言葉を入れると出ます。'); $('ht-tools').hidden = true; return; }
     if (!hotels.list) { el.innerHTML = '<div class="snote">' + esc(hotels.err || '読み込み中…') + '</div>'; $('ht-tools').hidden = true; return; }
     var t = todayYmd();
     el.innerHTML = hotels.list.length ? hotels.list.map(function (h) {
@@ -2302,15 +2333,17 @@
   }
   function loadHotels() {
     if (hotels.loading) return;
+    if (!getToken()) { renderHotels(); return; }
     hotels.loading = true; hotels.err = '';
     GasClient.post(P.API, { action: 'hotels', token: getToken() }, { retry: true }).then(function (r) {
-      if (r && r.expired) { setToken(''); showGate('合言葉を確かめられませんでした。入れ直してください。'); return; }
+      if (r && r.expired) { setToken(''); return; }
       if (!r || !r.ok) throw new Error((r && r.error) || '読めませんでした');
       hotels.list = r.hotels || [];
     }).catch(function (e) { hotels.err = /不明|Unknown|action|名前がありません/i.test(e.message) ? 'まだ準備中です（日報の GAS の更新待ち）' : e.message; })
       .then(function () { hotels.loading = false; renderHotels(); });
   }
   function hotelOpen(id) {
+    if (needPass(function () { hotelOpen(id); })) return;
     var cur = (hotels.list || []).filter(function (h) { return h.id === id; })[0] || null;
     var f = cur ? JSON.parse(JSON.stringify(cur)) : { date: ymdAdd(todayYmd(), 1), nights: 1, name: '', address: '', people: [], memo: '', booker: '' };
     var names = PEOPLE.slice(); f.people.forEach(function (n) { if (names.indexOf(n) < 0) names.push(n); });
@@ -2471,6 +2504,7 @@
   }
   function renderCoach() {
     var el = $('coach-list');
+    if (!coach.data && !getToken()) { el.innerHTML = lockHtml('パートナーの課題は、合言葉を入れると出ます。'); return; }
     if (!coach.data) { el.innerHTML = '<div class="snote">' + (coach.err ? esc(coach.err) : '読み込み中…') + '</div>'; return; }
     var ps = (coach.data.people || []).slice().sort(function (a, b) {
       return (b.rows.length ? 1 : 0) - (a.rows.length ? 1 : 0) || ((b.promise || {}).notyet || 0) - ((a.promise || {}).notyet || 0);
@@ -2478,11 +2512,12 @@
     el.innerHTML = ps.length ? ps.map(coachCard).join('') : '<div class="snote">パートナーがいません。</div>';
   }
   function loadCoach(force) {
+    if (!getToken()) { renderCoach(); return; }
     if (coach.loading || (!force && coach.data && Date.now() - coach.at < 5 * 60 * 1000)) { renderCoach(); return; }
     coach.loading = true; coach.err = ''; if (force) coach.data = null;
     renderCoach();
     GasClient.post(P.API, { action: 'coach', token: getToken() }, { retry: true }).then(function (r) {
-      if (r && r.expired) { setToken(''); showGate('合言葉を確かめられませんでした。入れ直してください。'); return; }
+      if (r && r.expired) { setToken(''); return; }
       if (!r || !r.ok) throw new Error((r && r.error) || '読めませんでした');
       coach.data = r; coach.at = Date.now();
     }).catch(function (e) { coach.err = /不明|Unknown|action|名前がありません/i.test(e.message) ? 'まだ準備中です（日報の GAS の更新待ち）' : e.message; })
@@ -2495,17 +2530,32 @@
     var name = b.getAttribute('data-co-sum'), box = function () { return document.getElementById('co-ai-' + name); };
     coach.sums[name] = { busy: true }; box().innerHTML = coachSumHtml(name);
     GasClient.post(P.API, { action: 'coachSum', token: getToken(), name: name }, { retry: false }).then(function (r) {
-      if (r && r.expired) { setToken(''); showGate('合言葉を確かめられませんでした。入れ直してください。'); return; }
+      if (r && r.expired) { setToken(''); coach.sums[name] = null; showGate('合言葉を確かめられませんでした。入れ直してください。'); return; }
       coach.sums[name] = r && r.ok ? r : { error: (r && r.error) || 'まとめられませんでした' };
     }).catch(function () { coach.sums[name] = { error: 'つながりませんでした。電波のよいところでもう一度押してください。' }; })
       .then(function () { if (box()) box().innerHTML = coachSumHtml(name); });
   });
 
-  function showGate(msg) {
-    document.querySelector('.app').classList.add('locked');
-    $('gate').hidden = false; $('gate-msg').textContent = msg || '';
+  function showGate(msg, next) {
+    gateNext = next || null; gateFrom = document.activeElement;
+    $('gate-bg').hidden = false; $('gate-msg').textContent = msg || '';
     setTimeout(function () { $('gate-pass').focus(); }, 0);
   }
+  function hideGate() {
+    if ($('gate-bg').hidden) return;
+    $('gate-bg').hidden = true; $('gate-pass').value = ''; gateNext = null;
+    if (gateFrom && gateFrom.isConnected) gateFrom.focus();
+  }
+  $('gate-no').addEventListener('click', hideGate);
+  $('gate-bg').addEventListener('click', function (e) { if (e.target === this) hideGate(); });
+  // Esc は合言葉の窓だけを閉じる（うしろの窓は開いたまま）。Tab は窓の中だけを回る
+  window.addEventListener('keydown', function (e) {
+    if ($('gate-bg').hidden) return;
+    if (e.key === 'Escape') { e.stopImmediatePropagation(); hideGate(); return; }
+    if (e.key !== 'Tab') return;
+    if (e.shiftKey && document.activeElement === $('gate-pass')) { e.preventDefault(); $('gate-no').focus(); }
+    else if (!e.shiftKey && document.activeElement === $('gate-no')) { e.preventDefault(); $('gate-pass').focus(); }
+  }, true);
   function gasNotReady(r) { return r && !r.ok && !r.notSet && !r.locked && !r.expired && r.error === '名前がありません'; }
   $('gate').addEventListener('submit', function (e) {
     e.preventDefault();
@@ -2513,7 +2563,7 @@
     if (!pass) return;
     $('gate-go').disabled = true; $('gate-msg').textContent = '確かめています…';
     GasClient.post(P.API, { action: 'teamPass', pass: pass }, { retry: false }).then(function (r) {
-      if (r && r.ok && r.token) { setToken(r.token); $('gate-pass').value = ''; unlock(); return; }
+      if (r && r.ok && r.token) { var next = gateNext; setToken(r.token); hideGate(); loadLocked(); if (next) next(); return; }
       $('gate-msg').textContent = gasNotReady(r) ? 'まだ準備中です（日報の GAS の更新がまだのようです）'
         : (r && r.error) || '合言葉を確かめられませんでした';
       $('gate-pass').select();
@@ -2522,19 +2572,7 @@
     }).then(function () { $('gate-go').disabled = false; });
   });
 
-  var saved = getToken();
-  if (saved) {
-    unlock();
-    GasClient.post(P.API, { action: 'teamPass', token: saved }, { retry: false }).then(function (r) {
-      if (r && r.expired) {   // 合言葉が変わった。表示中の数字も消して入り直し
-        setToken(''); try { sessionStorage.setItem('siegTeamExpired', '1'); localStorage.removeItem(CACHE_KEY); } catch (e) {}
-        location.reload();
-      }
-    }).catch(function () {});
-  } else {
-    var expired = false; try { expired = !!sessionStorage.getItem('siegTeamExpired'); sessionStorage.removeItem('siegTeamExpired'); } catch (e) {}
-    showGate(expired ? '合言葉が変わりました。新しい合言葉を入れてください。' : '');
-  }
+  load(); loadLocked();
 })();
 </script>
 </body>
